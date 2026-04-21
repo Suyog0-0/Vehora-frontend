@@ -1,14 +1,35 @@
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import AppLayout from './components/layout/AppLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/auth/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import StaffPage from './pages/staff/StaffPage';
+import PartsPage from './pages/parts/PartsPage';
+import VendorsPage from './pages/vendors/VendorsPage';
+import CustomersPage from './pages/customers/CustomersPage';
+
+const queryClient = new QueryClient();
 
 function App() {
   return (
-    <div className="bg-blue-500 text-white text-3xl p-10">
-      Tailwind is working!
-    </div>
-  )
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/parts" element={<PartsPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/staff" element={<ProtectedRoute role="Admin"><StaffPage /></ProtectedRoute>} />
+            <Route path="/vendors" element={<ProtectedRoute role="Admin"><VendorsPage /></ProtectedRoute>} />
+          </Route>
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
 }
 
-export default App
-
-
-
+export default App;
