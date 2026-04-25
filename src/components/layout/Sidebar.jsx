@@ -1,53 +1,88 @@
+/* eslint-disable no-unused-vars */
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Package, Truck, UserCheck, LogOut, Wrench } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/staff', label: 'Staff', icon: Users, adminOnly: true },
-  { to: '/parts', label: 'Parts Inventory', icon: Package },
-  { to: '/vendors', label: 'Vendors', icon: Truck, adminOnly: true },
-  { to: '/customers', label: 'Customers', icon: UserCheck },
+  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
+  { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
+  { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
+  { to: '/customers', label: 'Customers', icon: 'groups', adminOnly: false },
 ];
 
 const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'Admin';
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleLogout = () => {
+    setSigningOut(true);
+    setTimeout(() => {
+      logout();
+      navigate('/login');
+    }, 1000);
+  };
+
+  if (signingOut) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gray-950">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-500" />
+        <p className="mt-4 text-sm text-gray-400">Signing out…</p>
+      </div>
+    );
+  }
 
   return (
-    <aside className="flex h-screen w-60 flex-col bg-gray-900 text-white">
-      <div className="flex items-center gap-2 border-b border-gray-700 px-6 py-5">
-        <Wrench className="text-violet-400" size={22} />
-        <span className="text-xl font-bold">Vehora</span>
-      </div>
+    <aside className="fixed left-0 top-0 h-screen w-64 flex flex-col bg-slate-900 border-r border-slate-800 shadow-xl z-50">
+      <div className="flex flex-col h-full py-6 px-4">
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {navItems.map((item) => {
-          // eslint-disable-next-line no-unused-vars
-          const { to, label, icon: Icon, adminOnly } = item;
-          if (adminOnly && !isAdmin) return null;
-          return (
-            <NavLink key={to} to={to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-violet-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                }`}>
-              <Icon size={18} />
-              {label}
-            </NavLink>
-          );
-        })}
-      </nav>
+        {/* Brand */}
+        <div className="flex items-center gap-3 mb-10 px-2">
+          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center">
+            <span className="material-symbols-outlined text-white">car_repair</span>
+          </div>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-white leading-none">Vehora</h1>
+            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">Logistics Pro</p>
+          </div>
+        </div>
 
-      <div className="border-t border-gray-700 px-4 py-4">
-        <p className="mb-1 px-1 text-sm font-semibold text-white">{user?.fullName}</p>
-        <p className="mb-3 px-1 text-xs text-gray-400">{user?.role}</p>
-        <button
-          onClick={() => { logout(); navigate('/login'); }}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-red-400">
-          <LogOut size={16} /> Sign Out
-        </button>
+        {/* Nav */}
+        <nav className="flex-1 space-y-1">
+          {navItems.map((item) => {
+            if (item.adminOnly && !isAdmin) return null;
+            return (
+              <NavLink key={item.to} to={item.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                  }`
+                }>
+                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
+                {item.label}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        {/* Bottom */}
+        <div className="mt-auto border-t border-slate-800 pt-4 space-y-1">
+          <div className="px-4 py-3">
+            <p className="text-sm font-semibold text-white">{user?.fullName}</p>
+            <p className="text-xs text-slate-400">{user?.role}</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors">
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
+            Sign Out
+          </button>
+        </div>
+
       </div>
     </aside>
   );
