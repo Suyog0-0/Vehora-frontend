@@ -1,56 +1,10 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
-import { Modal, PageHeader, Button, Field, Input, Badge, EmptyState, Spinner, ErrorMsg } from '../../components/ui';
-
-const schema = z.object({
-  name: z.string().min(2, 'Required'),
-  category: z.string().min(2, 'Required'),
-  price: z.coerce.number().positive('Must be positive'),
-  stockQuantity: z.coerce.number().int().min(0, 'Cannot be negative'),
-  description: z.string().optional(),
-});
-
-const PartForm = ({ id, defaultValues, onSubmit, isSubmitting, serverError, submitLabel }) => {
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues });
-  return (
-    <form id={id} onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {serverError && <ErrorMsg message={serverError} />}
-
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Part Name" error={errors.name?.message}>
-          <Input {...register('name')} placeholder="e.g. Brake Pad" error={errors.name} />
-        </Field>
-        <Field label="Category" error={errors.category?.message}>
-          <Input {...register('category')} placeholder="e.g. Braking Systems" error={errors.category} />
-        </Field>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Price (Rs.)" error={errors.price?.message}>
-          <Input {...register('price')} type="number" step="0.01" placeholder="0.00" error={errors.price} />
-        </Field>
-        <Field label="Stock Quantity" error={errors.stockQuantity?.message}>
-          <Input {...register('stockQuantity')} type="number" placeholder="0" error={errors.stockQuantity} />
-        </Field>
-      </div>
-
-      <Field label="Description (optional)">
-        <textarea
-          {...register('description')}
-          rows={3}
-          placeholder="Brief description of this part…"
-          className="w-full rounded-lg bg-slate-100 border-none px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none"
-        />
-      </Field>
-    </form>
-  );
-};
+import { PageHeader, Button, Input, Badge, EmptyState, Spinner, DeleteModal } from '../../components/ui';
+import { CreatePartModal, EditPartModal } from './PartModals';
 
 const PartsPage = () => {
   const qc = useQueryClient();
@@ -58,6 +12,7 @@ const PartsPage = () => {
   const isAdmin = user?.role === 'Admin';
   const [modal, setModal] = useState(null);
   const [serverError, setServerError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
   const [search, setSearch] = useState('');
 
   const { data: parts, isLoading } = useQuery({
@@ -79,8 +34,13 @@ const PartsPage = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(`/parts/${id}`),
-    onSuccess: () => qc.invalidateQueries(['parts']),
+    onSuccess: () => { setDeleteTarget(null); qc.invalidateQueries(['parts']); },
+    onError: (e) => alert(e.response?.data?.message || `Delete failed (${e.response?.status})`),
   });
+
+  const openCreate = () => { setServerError(''); setModal({ mode: 'create' }); };
+  const openEdit = (p) => { setServerError(''); setModal({ mode: 'edit', data: p }); };
+  const closeModal = () => setModal(null);
 
   const filtered = parts?.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -99,9 +59,7 @@ const PartsPage = () => {
         title="Parts Inventory"
         subtitle="Manage all vehicle parts and stock levels"
         action={isAdmin && (
-          <Button onClick={() => { setServerError(''); setModal({ mode: 'create' }); }}>
-            <Plus size={16} /> Add Part
-          </Button>
+          <Button onClick={openCreate}><Plus size={16} /> Add Part</Button>
         )}
       />
 
@@ -137,10 +95,10 @@ const PartsPage = () => {
                     {isAdmin && (
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
-                          <Button size="sm" variant="secondary" onClick={() => { setServerError(''); setModal({ mode: 'edit', data: p }); }}>
+                          <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>
                             <Pencil size={13} /> Edit
                           </Button>
-                          <Button size="sm" variant="danger" onClick={() => { if (window.confirm('Delete?')) deleteMutation.mutate(p.id); }}>
+                          <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: p.id, name: p.name })}>
                             <Trash2 size={13} /> Delete
                           </Button>
                         </div>
@@ -154,53 +112,31 @@ const PartsPage = () => {
       )}
 
       {modal?.mode === 'create' && (
-        <Modal
-          title="Add New Part"
-          subtitle="Enter details for the new inventory item."
-          onClose={() => setModal(null)}
-          footer={
-            <>
-              <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
-              <Button type="submit" form="part-form" disabled={createMutation.isPending}>
-                {createMutation.isPending ? 'Saving…' : 'Add Part'}
-              </Button>
-            </>
-          }
-        >
-          <PartForm
-            id="part-form"
-            defaultValues={{ stockQuantity: 0 }}
-            onSubmit={(data) => createMutation.mutate(data)}
-            isSubmitting={createMutation.isPending}
-            serverError={serverError}
-            submitLabel="Add Part"
-          />
-        </Modal>
+        <CreatePartModal
+          onClose={closeModal}
+          onSubmit={(data) => createMutation.mutate(data)}
+          isPending={createMutation.isPending}
+          serverError={serverError}
+        />
+      )}
+      {modal?.mode === 'edit' && (
+        <EditPartModal
+          part={modal.data}
+          onClose={closeModal}
+          onSubmit={(data) => updateMutation.mutate({ id: modal.data.id, data })}
+          isPending={updateMutation.isPending}
+          serverError={serverError}
+        />
       )}
 
-      {modal?.mode === 'edit' && (
-        <Modal
-          title="Edit Part"
-          subtitle="Update the details for this inventory item."
-          onClose={() => setModal(null)}
-          footer={
-            <>
-              <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
-              <Button type="submit" form="part-form" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? 'Saving…' : 'Save Changes'}
-              </Button>
-            </>
-          }
-        >
-          <PartForm
-            id="part-form"
-            defaultValues={modal.data}
-            onSubmit={(data) => updateMutation.mutate({ id: modal.data.id, data })}
-            isSubmitting={updateMutation.isPending}
-            serverError={serverError}
-            submitLabel="Save Changes"
-          />
-        </Modal>
+      {deleteTarget && (
+        <DeleteModal
+          title="Delete Part?"
+          description={`Are you sure you want to remove "${deleteTarget.name}"? This action cannot be undone.`}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => deleteMutation.mutate(deleteTarget.id)}
+          isPending={deleteMutation.isPending}
+        />
       )}
     </div>
   );
