@@ -2,9 +2,9 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 
 const AppLayout = () => (
-  <div className="flex h-screen overflow-hidden bg-gray-50">
+  <div className="flex min-h-screen bg-[#f8f9ff]">
     <Sidebar />
-    <main className="flex-1 overflow-y-auto p-8">
+    <main className="ml-64 flex-1 p-10">
       <Outlet />
     </main>
   </div>
