@@ -19,55 +19,85 @@ const schema = z.object({
   vehicleYear: z.coerce.number().int().min(1990).max(new Date().getFullYear() + 1),
 });
 
-const CustomerForm = ({ defaultValues, onSubmit, isSubmitting, serverError, submitLabel }) => {
+const CustomerForm = ({ id, defaultValues, onSubmit, isSubmitting, serverError }) => {
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues });
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form id={id} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {serverError && <ErrorMsg message={serverError} />}
+
+      {/* Customer Info */}
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Customer Info</p>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Full Name" error={errors.fullName?.message}><Input {...register('fullName')} placeholder="Ram Bahadur" error={errors.fullName} /></Field>
-          <Field label="Phone" error={errors.phone?.message}><Input {...register('phone')} placeholder="+977 98XXXXXXXX" error={errors.phone} /></Field>
-          <Field label="Email" error={errors.email?.message}><Input {...register('email')} type="email" placeholder="ram@example.com" error={errors.email} /></Field>
-          <Field label="Address" error={errors.address?.message}><Input {...register('address')} placeholder="Kathmandu" error={errors.address} /></Field>
+        <div className="flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '18px' }}>badge</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Customer Information</h3>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Full Name" error={errors.fullName?.message}>
+            <Input {...register('fullName')} placeholder="Ram Bahadur" error={errors.fullName} />
+          </Field>
+          <Field label="Phone" error={errors.phone?.message}>
+            <Input {...register('phone')} placeholder="+977 98XXXXXXXX" error={errors.phone} />
+          </Field>
+          <Field label="Email" error={errors.email?.message}>
+            <Input {...register('email')} type="email" placeholder="ram@example.com" error={errors.email} />
+          </Field>
+          <Field label="Address" error={errors.address?.message}>
+            <Input {...register('address')} placeholder="Kathmandu" error={errors.address} />
+          </Field>
         </div>
       </div>
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Vehicle Details</p>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Vehicle Number" error={errors.vehicleNumber?.message}><Input {...register('vehicleNumber')} placeholder="Ba 1 Cha 1234" error={errors.vehicleNumber} /></Field>
-          <Field label="Year" error={errors.vehicleYear?.message}><Input {...register('vehicleYear')} type="number" placeholder="2020" error={errors.vehicleYear} /></Field>
-          <Field label="Make" error={errors.vehicleMake?.message}><Input {...register('vehicleMake')} placeholder="Toyota" error={errors.vehicleMake} /></Field>
-          <Field label="Model" error={errors.vehicleModel?.message}><Input {...register('vehicleModel')} placeholder="Hilux" error={errors.vehicleModel} /></Field>
+
+      {/* Vehicle Info */}
+      <div className="pt-4 border-t border-slate-100">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '18px' }}>directions_car</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Vehicle Details</h3>
         </div>
-      </div>
-      <div className="flex justify-end">
-        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Saving…' : submitLabel}</Button>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Vehicle Number" error={errors.vehicleNumber?.message}>
+            <Input {...register('vehicleNumber')} placeholder="Ba 1 Cha 1234" error={errors.vehicleNumber} />
+          </Field>
+          <Field label="Year" error={errors.vehicleYear?.message}>
+            <Input {...register('vehicleYear')} type="number" placeholder="2020" error={errors.vehicleYear} />
+          </Field>
+          <Field label="Make" error={errors.vehicleMake?.message}>
+            <Input {...register('vehicleMake')} placeholder="Toyota" error={errors.vehicleMake} />
+          </Field>
+          <Field label="Model" error={errors.vehicleModel?.message}>
+            <Input {...register('vehicleModel')} placeholder="Hilux" error={errors.vehicleModel} />
+          </Field>
+        </div>
       </div>
     </form>
   );
 };
 
 const ViewModal = ({ customer, onClose }) => (
-  <Modal title="Customer Details" onClose={onClose}>
-    <div className="space-y-4 text-sm">
+  <Modal title="Customer Details" subtitle="Full profile and vehicle information" onClose={onClose}
+    footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+    <div className="space-y-6 text-sm">
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Personal</p>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-          <dt className="text-gray-500">Name</dt><dd className="font-medium">{customer.fullName}</dd>
-          <dt className="text-gray-500">Phone</dt><dd>{customer.phone}</dd>
-          <dt className="text-gray-500">Email</dt><dd>{customer.email}</dd>
-          <dt className="text-gray-500">Address</dt><dd>{customer.address}</dd>
-          <dt className="text-gray-500">Registered by</dt><dd>{customer.registeredBy}</dd>
+        <div className="flex items-center gap-2 mb-3">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '16px' }}>badge</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Personal Info</h3>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
+          <dt className="text-slate-400">Name</dt><dd className="font-semibold text-[#0b1c30]">{customer.fullName}</dd>
+          <dt className="text-slate-400">Phone</dt><dd>{customer.phone}</dd>
+          <dt className="text-slate-400">Email</dt><dd>{customer.email}</dd>
+          <dt className="text-slate-400">Address</dt><dd>{customer.address}</dd>
+          <dt className="text-slate-400">Registered by</dt><dd>{customer.registeredBy}</dd>
         </dl>
       </div>
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Vehicle</p>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-          <dt className="text-gray-500">Plate</dt><dd className="font-medium">{customer.vehicleNumber}</dd>
-          <dt className="text-gray-500">Make / Model</dt><dd>{customer.vehicleMake} {customer.vehicleModel}</dd>
-          <dt className="text-gray-500">Year</dt><dd>{customer.vehicleYear}</dd>
+      <div className="pt-4 border-t border-slate-100">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '16px' }}>directions_car</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Vehicle Info</h3>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
+          <dt className="text-slate-400">Plate</dt><dd className="font-semibold text-[#0b1c30]">{customer.vehicleNumber}</dd>
+          <dt className="text-slate-400">Make / Model</dt><dd>{customer.vehicleMake} {customer.vehicleModel}</dd>
+          <dt className="text-slate-400">Year</dt><dd>{customer.vehicleYear}</dd>
         </dl>
       </div>
     </div>
@@ -82,7 +112,10 @@ const CustomersPage = () => {
   const [serverError, setServerError] = useState('');
   const [search, setSearch] = useState('');
 
-  const { data: customers, isLoading } = useQuery({ queryKey: ['customers'], queryFn: () => api.get('/customers').then((r) => r.data) });
+  const { data: customers, isLoading } = useQuery({
+    queryKey: ['customers'],
+    queryFn: () => api.get('/customers').then((r) => r.data),
+  });
 
   const createMutation = useMutation({
     mutationFn: (data) => api.post('/customers', data),
@@ -109,43 +142,121 @@ const CustomersPage = () => {
 
   return (
     <div>
-      <PageHeader title="Customer Management" subtitle="Register and manage customers"
-        action={<Button onClick={() => { setServerError(''); setModal({ mode: 'create' }); }}><Plus size={16} /> Add Customer</Button>} />
+      <PageHeader
+        title="Customer Management"
+        subtitle="Register and manage customers and their vehicles"
+        action={
+          <Button onClick={() => { setServerError(''); setModal({ mode: 'create' }); }}>
+            <Plus size={16} /> Add Customer
+          </Button>
+        }
+      />
 
-      <div className="mb-4">
-        <Input placeholder="Search by name, phone, or vehicle plate…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
+      <div className="mb-5">
+        <Input
+          placeholder="Search by name, phone, or vehicle plate…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="max-w-sm"
+        />
       </div>
 
       {isLoading ? <Spinner /> : (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-              <tr>{['Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr>
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+              <tr>
+                {['Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => (
+                  <th key={h} className="px-6 py-4">{h}</th>
+                ))}
+              </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filtered?.length === 0 ? <tr><td colSpan={5}><EmptyState message="No customers found." /></td></tr> : filtered?.map((c) => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-3"><p className="font-medium text-gray-900">{c.fullName}</p><p className="text-xs text-gray-400">{c.email}</p></td>
-                  <td className="px-5 py-3 text-gray-600">{c.phone}</td>
-                  <td className="px-5 py-3"><p className="font-medium">{c.vehicleNumber}</p><p className="text-xs text-gray-400">{c.vehicleMake} {c.vehicleModel} ({c.vehicleYear})</p></td>
-                  <td className="px-5 py-3"><Badge color="gray">{c.registeredBy}</Badge></td>
-                  <td className="px-5 py-3">
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => setModal({ mode: 'view', data: c })}><Eye size={13} /> View</Button>
-                      <Button size="sm" variant="secondary" onClick={() => { setServerError(''); setModal({ mode: 'edit', data: c }); }}><Pencil size={13} /> Edit</Button>
-                      {isAdmin && <Button size="sm" variant="danger" onClick={() => { if (window.confirm('Delete?')) deleteMutation.mutate(c.id); }}><Trash2 size={13} /> Delete</Button>}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+            <tbody className="divide-y divide-slate-100">
+              {filtered?.length === 0
+                ? <tr><td colSpan={5}><EmptyState message="No customers found." /></td></tr>
+                : filtered?.map((c) => (
+                  <tr key={c.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4">
+                      <p className="font-semibold text-[#0b1c30]">{c.fullName}</p>
+                      <p className="text-xs text-slate-400">{c.email}</p>
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">{c.phone}</td>
+                    <td className="px-6 py-4">
+                      <p className="font-semibold text-[#0b1c30]">{c.vehicleNumber}</p>
+                      <p className="text-xs text-slate-400">{c.vehicleMake} {c.vehicleModel} ({c.vehicleYear})</p>
+                    </td>
+                    <td className="px-6 py-4"><Badge color="gray">{c.registeredBy}</Badge></td>
+                    <td className="px-6 py-4">
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="secondary" onClick={() => setModal({ mode: 'view', data: c })}>
+                          <Eye size={13} /> View
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => { setServerError(''); setModal({ mode: 'edit', data: c }); }}>
+                          <Pencil size={13} /> Edit
+                        </Button>
+                        {isAdmin && (
+                          <Button size="sm" variant="danger" onClick={() => { if (window.confirm('Delete?')) deleteMutation.mutate(c.id); }}>
+                            <Trash2 size={13} /> Delete
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
       )}
 
       {modal?.mode === 'view' && <ViewModal customer={modal.data} onClose={() => setModal(null)} />}
-      {modal?.mode === 'create' && <Modal title="Register Customer" onClose={() => setModal(null)}><CustomerForm defaultValues={{ vehicleYear: new Date().getFullYear() }} onSubmit={(data) => createMutation.mutate(data)} isSubmitting={createMutation.isPending} serverError={serverError} submitLabel="Register" /></Modal>}
-      {modal?.mode === 'edit' && <Modal title="Edit Customer" onClose={() => setModal(null)}><CustomerForm defaultValues={modal.data} onSubmit={(data) => updateMutation.mutate({ id: modal.data.id, data })} isSubmitting={updateMutation.isPending} serverError={serverError} submitLabel="Save Changes" /></Modal>}
+
+      {modal?.mode === 'create' && (
+        <Modal
+          title="Register Customer"
+          subtitle="Create a new customer profile and vehicle record."
+          onClose={() => setModal(null)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
+              <Button type="submit" form="customer-form" disabled={createMutation.isPending}>
+                {createMutation.isPending ? 'Saving…' : 'Register'}
+              </Button>
+            </>
+          }
+        >
+          <CustomerForm
+            id="customer-form"
+            defaultValues={{ vehicleYear: new Date().getFullYear() }}
+            onSubmit={(data) => createMutation.mutate(data)}
+            isSubmitting={createMutation.isPending}
+            serverError={serverError}
+          />
+        </Modal>
+      )}
+
+      {modal?.mode === 'edit' && (
+        <Modal
+          title="Edit Customer"
+          subtitle="Update the customer's profile and vehicle information."
+          onClose={() => setModal(null)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
+              <Button type="submit" form="customer-form" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save Changes'}
+              </Button>
+            </>
+          }
+        >
+          <CustomerForm
+            id="customer-form"
+            defaultValues={modal.data}
+            onSubmit={(data) => updateMutation.mutate({ id: modal.data.id, data })}
+            isSubmitting={updateMutation.isPending}
+            serverError={serverError}
+          />
+        </Modal>
+      )}
     </div>
   );
 };
