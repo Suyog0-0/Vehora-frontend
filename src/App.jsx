@@ -8,6 +8,7 @@ import StaffPage from './pages/staff/StaffPage';
 import PartsPage from './pages/parts/PartsPage';
 import VendorsPage from './pages/vendors/VendorsPage';
 import PurchaseInvoicesPage from './pages/purchaseinvoices/PurchaseInvoicesPage';
+import SalesInvoicesPage from './pages/salesinvoices/SalesInvoicesPage';
 import CustomersPage from './pages/customers/CustomersPage';
 import FinancialReportsPage from './pages/reports/FinancialReportsPage';
 import CustomerReportsPage from './pages/reports/CustomerReportsPage';
@@ -25,6 +26,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/parts" element={<PartsPage />} />
             <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/sales-invoices" element={<SalesInvoicesPage />} />
             <Route path="/staff" element={<ProtectedRoute role="Admin"><StaffPage /></ProtectedRoute>} />
             <Route path="/vendors" element={<ProtectedRoute role="Admin"><VendorsPage /></ProtectedRoute>} />
             <Route path="/purchase-invoices" element={<ProtectedRoute role="Admin"><PurchaseInvoicesPage /></ProtectedRoute>} />
