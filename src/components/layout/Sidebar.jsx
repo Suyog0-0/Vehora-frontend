@@ -6,11 +6,11 @@ import useAuthStore from '../../store/authStore';
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
+  { to: '/customers', label: 'Customers', icon: 'groups'},
   { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt', adminOnly: false },
   { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
   { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
   { to: '/purchase-invoices', label: 'Purchase Invoices', icon: 'receipt_long', adminOnly: true },
-  { to: '/customers', label: 'Customers', icon: 'groups', adminOnly: false },
   { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart', adminOnly: true },
   { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
 ];
