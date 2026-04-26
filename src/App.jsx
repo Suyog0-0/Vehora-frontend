@@ -8,6 +8,8 @@ import StaffPage from './pages/staff/StaffPage';
 import PartsPage from './pages/parts/PartsPage';
 import VendorsPage from './pages/vendors/VendorsPage';
 import CustomersPage from './pages/customers/CustomersPage';
+import FinancialReportsPage from './pages/reports/FinancialReportsPage';
+import CustomerReportsPage from './pages/reports/CustomerReportsPage';
 
 const queryClient = new QueryClient();
 
@@ -24,6 +26,9 @@ function App() {
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/staff" element={<ProtectedRoute role="Admin"><StaffPage /></ProtectedRoute>} />
             <Route path="/vendors" element={<ProtectedRoute role="Admin"><VendorsPage /></ProtectedRoute>} />
+
+            <Route path="/reports/financial" element={<ProtectedRoute role="Admin"><FinancialReportsPage /></ProtectedRoute>} />
+            <Route path="/reports/customers" element={<CustomerReportsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

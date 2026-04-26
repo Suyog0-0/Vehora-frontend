@@ -9,6 +9,8 @@ const navItems = [
   { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
   { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
   { to: '/customers', label: 'Customers', icon: 'groups', adminOnly: false },
+  { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart', adminOnly: true },
+  { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
 ];
 
 const Sidebar = () => {
