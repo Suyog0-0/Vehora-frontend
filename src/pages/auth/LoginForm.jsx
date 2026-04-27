@@ -15,7 +15,6 @@ const LoginForm = () => {
   const navigate = useNavigate();
   const { login } = useAuthStore();
   const [serverError, setServerError] = useState('');
-
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
   });
