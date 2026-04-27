@@ -51,16 +51,17 @@ const VendorsPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['Vendor', 'Contact', 'Phone', 'Email', 'Address', 'Actions'].map((h) => (
+                {['S.No', 'Vendor', 'Contact', 'Phone', 'Email', 'Address', 'Actions'].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {vendors?.length === 0
-                ? <tr><td colSpan={6}><EmptyState message="No vendors yet." /></td></tr>
-                : vendors?.map((v) => (
+                ? <tr><td colSpan={7}><EmptyState message="No vendors yet." /></td></tr>
+                : vendors?.map((v, i) => (
                   <tr key={v.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
                     <td className="px-6 py-4 font-semibold text-[#0b1c30]">{v.name}</td>
                     <td className="px-6 py-4 text-slate-600">{v.contactPerson}</td>
                     <td className="px-6 py-4 text-slate-600">{v.phone}</td>

@@ -51,16 +51,17 @@ const StaffPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['Name', 'Email', 'Phone', 'Role', 'Status', 'Actions'].map((h) => (
+                {['S.No', 'Name', 'Email', 'Phone', 'Role', 'Status', 'Actions'].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {staff?.length === 0
-                ? <tr><td colSpan={6}><EmptyState /></td></tr>
-                : staff?.map((s) => (
+                ? <tr><td colSpan={7}><EmptyState /></td></tr>
+                : staff?.map((s, i) => (
                   <tr key={s.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
                     <td className="px-6 py-4 font-semibold text-[#0b1c30]">{s.fullName}</td>
                     <td className="px-6 py-4 text-slate-600">{s.email}</td>
                     <td className="px-6 py-4 text-slate-600">{s.phone}</td>
