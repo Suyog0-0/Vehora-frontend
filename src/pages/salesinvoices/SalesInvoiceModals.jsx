@@ -245,107 +245,169 @@ export const CreateSalesInvoiceModal = ({
   );
 };
 
+
+
+
+
+
 export const ViewSalesInvoiceModal = ({ invoice, onClose, onMarkPaid, isMarkingPaid }) => (
-  <Modal
-    title={`Invoice #${invoice.id}`}
-    subtitle={`${invoice.customerName} — ${new Date(invoice.invoiceDate).toLocaleDateString()}`}
-    onClose={onClose}
-    footer={
-      <div className="flex gap-3 w-full justify-between">
-        {!invoice.isPaid && (
-          <Button variant="primary" onClick={() => onMarkPaid(invoice.id)} disabled={isMarkingPaid}>
-            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>payments</span>
-            {isMarkingPaid ? 'Processing…' : 'Mark as Paid'}
-          </Button>
-        )}
-        <Button variant="secondary" onClick={onClose}>Close</Button>
-      </div>
-    }
-  >
-    <div className="space-y-5 text-sm">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div className="bg-white w-full max-w-3xl max-h-[90vh] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+
+      {/* Header */}
+      <div className="px-8 py-5 border-b border-slate-100 flex items-start justify-between">
         <div>
-          <p className="text-xs text-slate-400 mb-0.5">Customer</p>
-          <p className="font-semibold text-[#0b1c30]">{invoice.customerName}</p>
-          <p className="text-xs text-slate-400">{invoice.customerPhone}</p>
+          <h2 className="text-3xl font-bold text-[#0b1c30]">Invoice #{invoice.id}</h2>
+          <p className="text-sm text-slate-400 mt-1">Issued on {new Date(invoice.invoiceDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
-        <div>
-          <p className="text-xs text-slate-400 mb-0.5">Vehicle</p>
-          <p className="font-semibold text-[#0b1c30]">{invoice.vehicleNumber}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-400 mb-0.5">Created By</p>
-          <p className="font-semibold text-[#0b1c30]">{invoice.createdByName}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-400 mb-0.5">Invoice Date</p>
-          <p className="font-semibold text-[#0b1c30]">
-            {new Date(invoice.invoiceDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-          </p>
+        <div className="flex items-center gap-3">
+          {/* <button className="flex items-center gap-2 px-4 py-2 bg-[#0b1c30] text-white rounded-lg text-sm font-semibold">
+            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>download</span>
+            Download PDF
+          </button> */}
+          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
+            <span className="material-symbols-outlined">close</span>
+          </button>
         </div>
       </div>
 
-      <div className={`rounded-lg px-4 py-3 flex items-center gap-2 ${invoice.isPaid ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'}`}>
-        <span className={`material-symbols-outlined ${invoice.isPaid ? 'text-emerald-500' : 'text-amber-500'}`} style={{ fontSize: '18px' }}>
-          {invoice.isPaid ? 'check_circle' : 'pending'}
-        </span>
-        <span className={`text-sm font-semibold ${invoice.isPaid ? 'text-emerald-700' : 'text-amber-700'}`}>
-          {invoice.isPaid ? 'Paid' : 'Unpaid — Credit'}
-        </span>
-      </div>
+      {/* Scrollable Body */}
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
 
-      {invoice.notes && (
-        <div className="bg-slate-50 rounded-lg px-4 py-3">
-          <p className="text-xs text-slate-400 mb-1">Notes</p>
-          <p className="text-slate-700">{invoice.notes}</p>
+        {/* Customer + Vehicle + Payment Status grid */}
+        <div className="grid grid-cols-3 gap-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Customer Details</p>
+            <p className="font-bold text-[#0b1c30]">{invoice.customerName}</p>
+            <p className="text-sm text-slate-500">{invoice.customerPhone}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Vehicle</p>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                <span className="material-symbols-outlined text-indigo-500">directions_car</span>
+              </div>
+              <div>
+                <p className="font-bold text-[#0b1c30]">{invoice.vehicleNumber}</p>
+                <p className="text-xs text-slate-400">Created by {invoice.createdByName}</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Payment Status</p>
+            <div className={`p-3 rounded-xl flex items-center gap-2 ${invoice.isPaid ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'}`}>
+              <span className={`material-symbols-outlined ${invoice.isPaid ? 'text-emerald-500' : 'text-amber-500'}`} style={{ fontSize: '18px' }}>
+                {invoice.isPaid ? 'check_circle' : 'pending'}
+              </span>
+              <span className={`text-sm font-semibold ${invoice.isPaid ? 'text-emerald-700' : 'text-amber-700'}`}>
+                {invoice.isPaid ? 'Paid' : 'Unpaid — Credit'}
+              </span>
+            </div>
+          </div>
         </div>
-      )}
 
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Line Items</h3>
-        <div className="overflow-hidden rounded-lg border border-slate-100">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50">
-              <tr>
-                {['Part', 'Category', 'Qty', 'Unit Price', 'Total'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {invoice.items.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-4 py-3 font-medium text-[#0b1c30]">{item.partName}</td>
-                  <td className="px-4 py-3 text-slate-500">{item.partCategory}</td>
-                  <td className="px-4 py-3 text-slate-600">{item.quantity}</td>
-                  <td className="px-4 py-3 text-slate-600">Rs. {Number(item.unitPrice).toFixed(2)}</td>
-                  <td className="px-4 py-3 font-semibold text-[#0b1c30]">Rs. {Number(item.totalPrice).toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-slate-100 overflow-hidden">
-        <div className="px-5 py-3 flex justify-between text-sm text-slate-500 border-b border-slate-100">
-          <span>Subtotal</span>
-          <span className="font-medium text-[#0b1c30]">Rs. {Number(invoice.subTotal).toFixed(2)}</span>
-        </div>
-        {Number(invoice.discountAmount) > 0 && (
-          <div className="px-5 py-3 flex justify-between text-sm border-b border-slate-100 bg-emerald-50">
-            <span className="text-emerald-700 font-semibold flex items-center gap-1">
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>workspace_premium</span>
-              Loyalty Discount (10%)
-            </span>
-            <span className="font-bold text-emerald-600">− Rs. {Number(invoice.discountAmount).toFixed(2)}</span>
+        {/* Notes */}
+        {invoice.notes && (
+          <div className="bg-slate-50 rounded-lg px-4 py-3">
+            <p className="text-xs text-slate-400 mb-1">Notes & Instructions</p>
+            <p className="text-sm text-slate-700">{invoice.notes}</p>
           </div>
         )}
-        <div className="bg-indigo-50 px-5 py-4 flex justify-between items-center">
-          <span className="text-sm font-semibold text-indigo-700">Total Amount</span>
-          <span className="text-xl font-black text-indigo-700">Rs. {Number(invoice.totalAmount).toFixed(2)}</span>
+
+        {/* Line Items Table */}
+        <div>
+          <div className="overflow-hidden rounded-xl border border-slate-100">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 border-b border-slate-100">
+                <tr>
+                  {['Part / Service', 'Category', 'Qty', 'Unit Price', 'Total'].map((h) => (
+                    <th key={h} className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {invoice.items.map((item) => (
+                  <tr key={item.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-5 py-4 font-semibold text-[#0b1c30]">{item.partName}</td>
+                    <td className="px-5 py-4">
+                      <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-semibold text-slate-500">{item.partCategory}</span>
+                    </td>
+                    <td className="px-5 py-4 text-slate-600">{item.quantity}</td>
+                    <td className="px-5 py-4 text-slate-600">Rs. {Number(item.unitPrice).toFixed(2)}</td>
+                    <td className="px-5 py-4 font-bold text-[#0b1c30]">Rs. {Number(item.totalPrice).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Summary + Invoice Activity */}
+        <div className="grid grid-cols-2 gap-6">
+
+          {/* Invoice Activity */}
+          <div className="bg-[#0b1c30] rounded-xl p-6 text-white">
+            <p className="font-bold mb-4">Invoice Activity</p>
+            <div className="space-y-4">
+              <div className="flex gap-3">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
+                <div>
+                  <p className="text-sm font-medium">Payment Received</p>
+                  <p className="text-xs text-slate-400">{new Date(invoice.invoiceDate).toLocaleDateString()}</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <div className="w-2 h-2 rounded-full bg-indigo-400 mt-1.5 shrink-0"></div>
+                <div>
+                  <p className="text-sm font-medium">Invoice Generated</p>
+                  <p className="text-xs text-slate-400">By {invoice.createdByName}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Totals */}
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm text-slate-500">
+              <span>Subtotal</span>
+              <span className="font-medium text-[#0b1c30]">Rs. {Number(invoice.subTotal).toFixed(2)}</span>
+            </div>
+            {Number(invoice.discountAmount) > 0 && (
+              <div className="flex justify-between text-sm">
+                <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                  <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>workspace_premium</span>
+                  Loyalty Discount (10%)
+                </span>
+                <span className="font-bold text-emerald-600">− Rs. {Number(invoice.discountAmount).toFixed(2)}</span>
+              </div>
+            )}
+            <div className="h-px bg-slate-100" />
+            <div className="flex justify-between items-center pt-1">
+              <span className="text-lg font-bold text-[#0b1c30]">Total</span>
+              <span className="text-2xl font-black text-indigo-600">Rs. {Number(invoice.totalAmount).toFixed(2)}</span>
+            </div>
+          </div>
+
         </div>
       </div>
+
+      {/* Footer */}
+      <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50">
+        <p className="text-xs text-slate-400 flex items-center gap-1">
+          <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>verified</span>
+          Powered by Vehora Logistics Pro
+        </p>
+        <div className="flex gap-3">
+          {!invoice.isPaid && (
+            <Button variant="primary" onClick={() => onMarkPaid(invoice.id)} disabled={isMarkingPaid}>
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>payments</span>
+              {isMarkingPaid ? 'Processing…' : 'Mark as Paid'}
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onClose}>Close</Button>
+        </div>
+      </div>
+
     </div>
-  </Modal>
+  </div>
 );
