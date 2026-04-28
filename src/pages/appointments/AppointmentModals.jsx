@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { X, Calendar, Clock, Car, FileText, AlertCircle } from 'lucide-react';
-import { Modal, Button, Input } from '../../components/ui';
+import { X, AlertCircle } from 'lucide-react';
+import { Modal, Button } from '../../components/ui';
 
 const serviceTypes = [
   'General Service', 'Oil Change', 'Brake Service', 'Tire Service',
@@ -8,7 +8,10 @@ const serviceTypes = [
   'Electrical Service', 'Body Work', 'Other'
 ];
 
-const textareaClass = "w-full rounded-lg bg-slate-100 border-none px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none";
+const inputClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all";
+const textareaClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none";
+const selectClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-[#0b1c30] focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all appearance-none";
+const labelClass = "block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1";
 
 export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
@@ -28,9 +31,19 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
 
   return (
     <Modal onClose={onClose}>
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-[#0b1c30]">Book Service Appointment</h2>
+      <div className="w-full max-w-xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Book Service Appointment</h2>
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
+            </div>
+          </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
         </div>
 
@@ -42,40 +55,71 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <Calendar size={16} className="inline mr-1" /> Appointment Date
-            </label>
-            <Input type="date" value={formData.scheduledDate} onChange={(e) => handleChange('scheduledDate', e.target.value)} min={minDateString} required />
+
+          {/* Date + Service Type side by side */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass}>Appointment Date</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>event</span>
+                <input type="date" value={formData.scheduledDate} min={minDateString} required
+                  onChange={(e) => handleChange('scheduledDate', e.target.value)}
+                  className={inputClass} />
+              </div>
+            </div>
+            <div>
+              <label className={labelClass}>Service Type</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>home_repair_service</span>
+                <select value={formData.serviceType} required
+                  onChange={(e) => handleChange('serviceType', e.target.value)}
+                  className={selectClass}>
+                  <option value="">Select service type</option>
+                  {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 pointer-events-none" style={{ fontSize: '18px' }}>expand_more</span>
+              </div>
+            </div>
           </div>
 
+          {/* Vehicle Details */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Service Type</label>
-            <select value={formData.serviceType} onChange={(e) => handleChange('serviceType', e.target.value)}
-              className="w-full px-3 py-2 bg-slate-100 border-none rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all" required>
-              <option value="">Select service type</option>
-              {serviceTypes.map(type => <option key={type} value={type}>{type}</option>)}
-            </select>
+            <label className={labelClass}>Vehicle Details</label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
+              <input type="text" placeholder="e.g. Toyota Camry 2020, ABC-1234" value={formData.vehicleDetails} required
+                onChange={(e) => handleChange('vehicleDetails', e.target.value)}
+                className={inputClass} />
+            </div>
           </div>
 
+          {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <Car size={16} className="inline mr-1" /> Vehicle Details
-            </label>
-            <Input placeholder="e.g., Toyota Camry 2020, ABC-1234" value={formData.vehicleDetails} onChange={(e) => handleChange('vehicleDetails', e.target.value)} required />
+            <label className={labelClass}>Additional Notes (Optional)</label>
+            <div className="relative">
+              <span className="absolute left-3 top-4 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>notes</span>
+              <textarea rows={3} placeholder="Describe any specific issues or requirements..." value={formData.notes}
+                onChange={(e) => handleChange('notes', e.target.value)}
+                className={textareaClass} />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <FileText size={16} className="inline mr-1" /> Additional Notes (Optional)
-            </label>
-            <textarea rows={3} className={textareaClass} placeholder="Any specific concerns..." value={formData.notes} onChange={(e) => handleChange('notes', e.target.value)} />
+          {/* Info Notice */}
+          <div className="p-3 bg-indigo-50 rounded-lg border border-indigo-100 flex gap-3">
+            <span className="material-symbols-outlined text-indigo-600" style={{ fontSize: '18px' }}>info</span>
+            <p className="text-xs text-indigo-900 leading-relaxed">
+              Appointments are subject to technician availability. A confirmation will be sent once approved.
+            </p>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          {/* Buttons */}
+          <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={onClose} className="flex-1" disabled={isPending}>Cancel</Button>
-            <Button type="submit" className="flex-1" disabled={isPending}>{isPending ? 'Booking...' : 'Book Appointment'}</Button>
+            <Button type="submit" className="flex-[2]" disabled={isPending}>
+              {isPending ? 'Booking...' : 'Book Appointment'}
+            </Button>
           </div>
+
         </form>
       </div>
     </Modal>
@@ -103,9 +147,19 @@ export const EditAppointmentModal = ({ appointment, onClose, onSubmit, isPending
 
   return (
     <Modal onClose={onClose}>
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-[#0b1c30]">Update Appointment</h2>
+      <div className="w-full max-w-xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Update Appointment</h2>
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
+            </div>
+          </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
         </div>
 
@@ -117,41 +171,69 @@ export const EditAppointmentModal = ({ appointment, onClose, onSubmit, isPending
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <Calendar size={16} className="inline mr-1" /> Appointment Date
-            </label>
-            <Input type="date" value={formData.scheduledDate.split('T')[0]}
-              onChange={(e) => { const time = formData.scheduledDate.split('T')[1] || '10:00:00'; handleChange('scheduledDate', `${e.target.value}T${time}`); }}
-              min={minDateString} required />
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass}>Appointment Date</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>event</span>
+                <input type="date" min={minDateString} required
+                  value={formData.scheduledDate.split('T')[0]}
+                  onChange={(e) => {
+                    const time = formData.scheduledDate.split('T')[1] || '10:00:00';
+                    handleChange('scheduledDate', `${e.target.value}T${time}`);
+                  }}
+                  className={inputClass} />
+              </div>
+            </div>
+            <div>
+              <label className={labelClass}>Service Type</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>home_repair_service</span>
+                <select value={formData.serviceType} required
+                  onChange={(e) => handleChange('serviceType', e.target.value)}
+                  className={selectClass}>
+                  {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 pointer-events-none" style={{ fontSize: '18px' }}>expand_more</span>
+              </div>
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Service Type</label>
-            <select value={formData.serviceType} onChange={(e) => handleChange('serviceType', e.target.value)}
-              className="w-full px-3 py-2 bg-slate-100 border-none rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all" required>
-              {serviceTypes.map(type => <option key={type} value={type}>{type}</option>)}
-            </select>
+            <label className={labelClass}>Vehicle Details</label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
+              <input type="text" value={formData.vehicleDetails} required
+                onChange={(e) => handleChange('vehicleDetails', e.target.value)}
+                className={inputClass} />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <Car size={16} className="inline mr-1" /> Vehicle Details
-            </label>
-            <Input value={formData.vehicleDetails} onChange={(e) => handleChange('vehicleDetails', e.target.value)} required />
+            <label className={labelClass}>Additional Notes (Optional)</label>
+            <div className="relative">
+              <span className="absolute left-3 top-4 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>notes</span>
+              <textarea rows={3} value={formData.notes}
+                onChange={(e) => handleChange('notes', e.target.value)}
+                className={textareaClass} />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              <FileText size={16} className="inline mr-1" /> Additional Notes (Optional)
-            </label>
-            <textarea rows={3} className={textareaClass} value={formData.notes} onChange={(e) => handleChange('notes', e.target.value)} />
+          <div className="p-3 bg-indigo-50 rounded-lg border border-indigo-100 flex gap-3">
+            <span className="material-symbols-outlined text-indigo-600" style={{ fontSize: '18px' }}>info</span>
+            <p className="text-xs text-indigo-900 leading-relaxed">
+              Changes are subject to technician availability. A confirmation will be sent once approved.
+            </p>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={onClose} className="flex-1" disabled={isPending}>Cancel</Button>
-            <Button type="submit" className="flex-1" disabled={isPending}>{isPending ? 'Updating...' : 'Update Appointment'}</Button>
+            <Button type="submit" className="flex-[2]" disabled={isPending}>
+              {isPending ? 'Updating...' : 'Update Appointment'}
+            </Button>
           </div>
+
         </form>
       </div>
     </Modal>
@@ -160,57 +242,73 @@ export const EditAppointmentModal = ({ appointment, onClose, onSubmit, isPending
 
 export const ViewAppointmentModal = ({ appointment, onClose }) => (
   <Modal onClose={onClose}>
-    <div className="w-full max-w-md">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-[#0b1c30]">Appointment Details</h2>
+    <div className="w-full max-w-xl">
+
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Appointment Details</h2>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
+          </div>
+        </div>
         <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
       </div>
+
       <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Calendar size={20} className="text-indigo-500" />
+        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '20px' }}>event</span>
           <div>
-            <p className="text-sm text-slate-600">Date & Time</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Date & Time</p>
             <p className="font-medium text-[#0b1c30]">
               {new Date(appointment.scheduledDate).toLocaleDateString()} at{' '}
               {new Date(appointment.scheduledDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Clock size={20} className="text-indigo-500" />
+
+        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '20px' }}>home_repair_service</span>
           <div>
-            <p className="text-sm text-slate-600">Service Type</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Service Type</p>
             <p className="font-medium text-[#0b1c30]">{appointment.serviceType}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Car size={20} className="text-indigo-500" />
+
+        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '20px' }}>directions_car</span>
           <div>
-            <p className="text-sm text-slate-600">Vehicle Details</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Vehicle Details</p>
             <p className="font-medium text-[#0b1c30]">{appointment.vehicleDetails}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <FileText size={20} className="text-indigo-500" />
+
+        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '20px' }}>info</span>
           <div>
-            <p className="text-sm text-slate-600">Status</p>
-            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</p>
+            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full mt-1 ${
               appointment.status === 'Scheduled' ? 'bg-blue-100 text-blue-700' :
               appointment.status === 'Completed' ? 'bg-green-100 text-green-700' :
               'bg-red-100 text-red-700'
             }`}>{appointment.status}</span>
           </div>
         </div>
+
         {appointment.notes && (
-          <div className="flex items-start gap-3">
-            <FileText size={20} className="text-indigo-500 mt-1" />
+          <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
+            <span className="material-symbols-outlined text-indigo-500 mt-0.5" style={{ fontSize: '20px' }}>notes</span>
             <div>
-              <p className="text-sm text-slate-600">Notes</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Notes</p>
               <p className="font-medium text-[#0b1c30]">{appointment.notes}</p>
             </div>
           </div>
         )}
-        <div className="flex gap-3 pt-4">
+
+        <div className="flex gap-3 pt-2">
           <Button onClick={onClose} className="flex-1">Close</Button>
         </div>
       </div>
