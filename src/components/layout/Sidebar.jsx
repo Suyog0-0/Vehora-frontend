@@ -1,12 +1,11 @@
-/* eslint-disable no-unused-vars */
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 
-const navItems = [
+const staffNavItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
-  { to: '/customers', label: 'Customers', icon: 'groups'},
+  { to: '/customers', label: 'Customers', icon: 'groups' },
   { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
   { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
   { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt' },
@@ -15,11 +14,21 @@ const navItems = [
   { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
 ];
 
+const customerNavItems = [
+  { to: '/my-dashboard', label: 'My Dashboard', icon: 'dashboard' },
+  { to: '/my-appointments', label: 'Appointments', icon: 'calendar_month' },
+  { to: '/my-part-requests', label: 'Part Requests', icon: 'build' },
+  { to: '/my-reviews', label: 'My Reviews', icon: 'star' },
+];
+
 const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'Admin';
+  const isCustomer = user?.role === 'Customer';
   const [signingOut, setSigningOut] = useState(false);
+
+  const navItems = isCustomer ? customerNavItems : staffNavItems;
 
   const handleLogout = () => {
     setSigningOut(true);
@@ -49,7 +58,9 @@ const Sidebar = () => {
           </div>
           <div>
             <h1 className="text-xl font-black tracking-tight text-white leading-none">Vehora</h1>
-            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">Logistics Pro</p>
+            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">
+              {isCustomer ? 'Customer Portal' : 'Logistics Pro'}
+            </p>
           </div>
         </div>
 
@@ -58,15 +69,20 @@ const Sidebar = () => {
           {navItems.map((item) => {
             if (item.adminOnly && !isAdmin) return null;
             return (
-              <NavLink key={item.to} to={item.to}
+              <NavLink
+                key={item.to}
+                to={item.to}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
                   }`
-                }>
-                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
+                }
+              >
+                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>
+                  {item.icon}
+                </span>
                 {item.label}
               </NavLink>
             );
@@ -81,7 +97,8 @@ const Sidebar = () => {
           </div>
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors">
+            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
+          >
             <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
             Sign Out
           </button>
