@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Trophy, Users, AlertCircle, Eye } from 'lucide-react';
 import api from '../../api/axios';
 import { PageHeader, Badge, Spinner, EmptyState, Button } from '../../components/ui';
-import Modal from '../../components/ui/Modal';
+
+const ONE_MONTH_AGO = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
 // ─── Invoice Details Modal ────────────────────────────────────────────────────
 const InvoiceDetailsModal = ({ customerId, customerName, onClose }) => {
@@ -16,78 +17,126 @@ const InvoiceDetailsModal = ({ customerId, customerName, onClose }) => {
 
   const fmt = (val) => `Rs. ${Number(val ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
+  const getStatus = (inv) => {
+    if (inv.isPaid) return 'Paid';
+    if (new Date(inv.invoiceDate) < ONE_MONTH_AGO) return 'Overdue';
+    return 'Unpaid';
+  };
+
+  const statusStyle = {
+    Paid: 'bg-emerald-50 text-emerald-700',
+    Unpaid: 'bg-amber-50 text-amber-700',
+    Overdue: 'bg-rose-50 text-rose-700',
+  };
+
   return (
-    <Modal
-      title={`${customerName}'s Invoices`}
-      subtitle="Full invoice history for this customer"
-      onClose={onClose}
-      footer={<Button variant="secondary" onClick={onClose}>Close</Button>}
-    >
-      {isLoading ? <Spinner /> : invoices?.length === 0 ? (
-        <EmptyState message="No invoices found for this customer." />
-      ) : (
-        <div className="space-y-4">
-          {invoices?.map((inv) => (
-            <div key={inv.id} className="rounded-xl border border-slate-100 overflow-hidden">
-              <div className="bg-slate-50 px-5 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '18px' }}>receipt</span>
-                  <div>
-                    <p className="text-sm font-bold text-[#0b1c30]">Invoice #{inv.id}</p>
-                    <p className="text-xs text-slate-400">
-                      {new Date(inv.invoiceDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-slate-900/20 backdrop-blur-sm">
+      <div className="bg-white w-full max-w-4xl max-h-[921px] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+
+        {/* Header */}
+        <div className="px-16 py-10 flex justify-between items-center border-b border-slate-100">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Customer Statements</p>
+            <h1 className="text-3xl font-bold text-[#0b1c30]">Invoices for '{customerName}'</h1>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-slate-900 transition-colors">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-16 py-10 space-y-10">
+          {isLoading ? (
+            <Spinner />
+          ) : !invoices || invoices.length === 0 ? (
+            <EmptyState message="No invoices found for this customer." />
+          ) : (
+            invoices.map((inv) => {
+              const status = getStatus(inv);
+              return (
+                <section key={inv.id} className="space-y-6">
+
+                  {/* Invoice Header Row */}
+                  <div className="flex justify-between items-end border-b border-slate-100 pb-4">
+                    <div className="flex items-center gap-6">
+                      <h3 className="text-lg font-semibold text-[#0b1c30]">Invoice #{inv.id}</h3>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${statusStyle[status]}`}>
+                        {status}
+                      </span>
+                    </div>
+                    <p className="text-slate-400 text-xs font-semibold">
+                      Date: {new Date(inv.invoiceDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
-                </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${inv.isPaid ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
-                  {inv.isPaid ? 'Paid' : 'Unpaid'}
-                </span>
-              </div>
-              <div className="px-5 py-3">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="text-slate-400 uppercase tracking-wider">
-                      <th className="text-left py-2">Part</th>
-                      <th className="text-center py-2">Qty</th>
-                      <th className="text-right py-2">Unit Price</th>
-                      <th className="text-right py-2">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {inv.items?.map((item) => (
-                      <tr key={item.id}>
-                        <td className="py-2 font-medium text-[#0b1c30]">{item.partName}</td>
-                        <td className="py-2 text-center text-slate-500">{item.quantity}</td>
-                        <td className="py-2 text-right text-slate-500">{fmt(item.unitPrice)}</td>
-                        <td className="py-2 text-right font-semibold text-[#0b1c30]">{fmt(item.totalPrice)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="bg-slate-50 px-5 py-3 border-t border-slate-100 space-y-1">
-                {inv.discountAmount > 0 && (
-                  <>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Subtotal</span>
-                      <span className="text-slate-600">{fmt(inv.subTotal)}</span>
+
+                  {/* Items Table */}
+                  <div className="overflow-hidden rounded-lg border border-slate-100">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-slate-50">
+                        <tr>
+                          <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Part Name</th>
+                          <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 text-center">QTY</th>
+                          <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Unit Price</th>
+                          <th className="px-6 py-3 text-xs font-semibold uppercase  racking-wider text-slate-500 text-right">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {inv.items?.map((item) => (
+                          <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                            <td className="px-6 py-4 font-medium text-slate-700">{item.partName}</td>
+                            <td className="px-6 py-4 text-center text-slate-600">{item.quantity}</td>
+                            <td className="px-6 py-4 text-right text-slate-600">{fmt(item.unitPrice)}</td>
+                            <td className="px-6 py-4 text-right font-semibold text-[#0b1c30]">{fmt(item.totalPrice)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Summary Box */}
+                  <div className="flex justify-end">
+                    <div className="w-72 space-y-2 bg-slate-50 p-6 rounded-xl">
+                      <div className="flex justify-between text-sm text-slate-500">
+                        <span>Subtotal</span>
+                        <span>{fmt(inv.subTotal)}</span>
+                      </div>
+                      {Number(inv.discountAmount) > 0 && (
+                        <div className="flex justify-between text-sm text-emerald-600">
+                          <span>Loyalty Discount (10%)</span>
+                          <span>-{fmt(inv.discountAmount)}</span>
+                        </div>
+                      )}
+                      <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
+                        <span className="text-lg font-semibold text-[#0b1c30]">Final Total</span>
+                        <span className="text-2xl font-bold text-indigo-600">{fmt(inv.totalAmount)}</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-emerald-600 font-semibold">Loyalty Discount (10%)</span>
-                      <span className="text-emerald-600 font-semibold">- {fmt(inv.discountAmount)}</span>
-                    </div>
-                  </>
-                )}
-                <div className="flex justify-between text-sm font-black text-[#0b1c30] pt-1 border-t border-slate-200">
-                  <span>Total</span>
-                  <span>{fmt(inv.totalAmount)}</span>
-                </div>
-              </div>
-            </div>
-          ))}
+                  </div>
+
+                </section>
+              );
+            })
+          )}
         </div>
-      )}
-    </Modal>
+
+        {/* Footer */}
+        <div className="px-16 py-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-6">
+          <button
+            onClick={onClose}
+            className="px-6 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-200 transition-colors rounded-lg"
+          >
+            Download All PDF
+          </button>
+          <button
+            onClick={onClose}
+            className="px-6 py-3 text-sm font-semibold bg-[#0b1c30] text-white hover:bg-slate-800 transition-all rounded-lg shadow-lg"
+          >
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
   );
 };
 
