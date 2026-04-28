@@ -12,6 +12,10 @@ import PurchaseInvoicesPage from './pages/purchaseinvoices/PurchaseInvoicesPage'
 import CustomersPage from './pages/customers/CustomersPage';
 import FinancialReportsPage from './pages/reports/FinancialReportsPage';
 import CustomerReportsPage from './pages/reports/CustomerReportsPage';
+import CustomerDashboardPage from './pages/customerdashboard/CustomerDashboardPage';
+import AppointmentsPage from './pages/appointments/AppointmentsPage';
+import PartRequestsPage from './pages/partrequest/PartRequestsPage';
+import ServiceReviewsPage from './pages/reviews/ServiceReviewsPage';
 
 const queryClient = new QueryClient();
 
@@ -21,8 +25,20 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/"
+            element={
+              <Navigate
+                to={JSON.parse(localStorage.getItem('vehora_user') || '{}')?.role === 'Customer'
+                  ? '/my-dashboard'
+                  : '/dashboard'}
+                replace
+              />
+            }
+          />
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+
+            {/* Staff / Admin pages */}
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/parts" element={<PartsPage />} />
             <Route path="/customers" element={<CustomersPage />} />
@@ -32,6 +48,13 @@ function App() {
             <Route path="/purchase-invoices" element={<ProtectedRoute role="Admin"><PurchaseInvoicesPage /></ProtectedRoute>} />
             <Route path="/reports/financial" element={<ProtectedRoute role="Admin"><FinancialReportsPage /></ProtectedRoute>} />
             <Route path="/reports/customers" element={<CustomerReportsPage />} />
+
+            {/* Customer pages */}
+            <Route path="/my-dashboard" element={<CustomerDashboardPage />} />
+            <Route path="/my-appointments" element={<AppointmentsPage />} />
+            <Route path="/my-part-requests" element={<PartRequestsPage />} />
+            <Route path="/my-reviews" element={<ServiceReviewsPage />} />
+
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
