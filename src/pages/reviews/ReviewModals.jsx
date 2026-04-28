@@ -35,16 +35,8 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
   const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="Write Service Review" subtitle="Vehora Core System">
       <div className="w-full max-w-lg">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-          <h2 className="text-2xl font-semibold text-[#0b1c30]">Write Service Review</h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
-            <X size={20} />
-          </button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -127,16 +119,8 @@ export const EditReviewModal = ({ review, onClose, onSubmit, isPending, serverEr
   const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="Update Review" subtitle="Vehora Core System">
       <div className="w-full max-w-lg">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-          <h2 className="text-2xl font-semibold text-[#0b1c30]">Update Review</h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
-            <X size={20} />
-          </button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -216,16 +200,8 @@ export const EditReviewModal = ({ review, onClose, onSubmit, isPending, serverEr
 };
 
 export const ViewReviewModal = ({ review, onClose }) => (
-  <Modal onClose={onClose}>
+  <Modal onClose={onClose} title="Review Details" subtitle="Vehora Core System">
     <div className="w-full max-w-lg">
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-        <h2 className="text-2xl font-semibold text-[#0b1c30]">Review Details</h2>
-        <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
-          <X size={20} />
-        </button>
-      </div>
 
       <div className="space-y-4">
 
