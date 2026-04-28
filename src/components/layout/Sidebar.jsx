@@ -19,6 +19,7 @@ const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'Admin';
+  const isCustomer = user?.role === 'Customer';
   const [signingOut, setSigningOut] = useState(false);
 
   const handleLogout = () => {
@@ -56,6 +57,7 @@ const Sidebar = () => {
         {/* Nav */}
         <nav className="flex-1 space-y-1">
           {navItems.map((item) => {
+            if (item.customerOnly && !isCustomer) return null;
             if (item.adminOnly && !isAdmin) return null;
             return (
               <NavLink key={item.to} to={item.to}

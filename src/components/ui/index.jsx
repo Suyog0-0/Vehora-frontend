@@ -80,6 +80,17 @@ export const Select = ({ error, children, ...props }) => (
   </select>
 );
 
+// ─── Textarea ─────────────────────────────────────────────────────────────────
+export const Textarea = ({ error, className = '', rows = 4, ...props }) => (
+  <textarea
+    rows={rows}
+    className={`w-full rounded-lg bg-slate-100 border-none px-4 py-3 text-sm text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none ${
+      error ? 'ring-1 ring-red-400' : ''
+    } ${className}`}
+    {...props}
+  />
+);
+
 // ─── Badge ────────────────────────────────────────────────────────────────────
 export const Badge = ({ children, color = 'gray' }) => {
   const colors = {
@@ -105,6 +116,13 @@ export const EmptyState = ({ message = 'No records found.' }) => (
 export const Spinner = () => (
   <div className="flex justify-center py-16">
     <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600" />
+  </div>
+);
+
+// ─── Card ────────────────────────────────────────────────────────────────────
+export const Card = ({ children, className = '', ...props }) => (
+  <div className={`bg-white rounded-xl border border-slate-100 shadow-sm ${className}`} {...props}>
+    {children}
   </div>
 );
 

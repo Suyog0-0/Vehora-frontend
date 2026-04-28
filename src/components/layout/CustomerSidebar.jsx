@@ -1,0 +1,86 @@
+/* eslint-disable no-unused-vars */
+import { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import useAuthStore from '../../store/authStore';
+
+const customerNavItems = [
+  { to: '/customer/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/customer/appointments', label: 'My Appointments', icon: 'calendar_today' },
+  { to: '/customer/part-requests', label: 'Part Requests', icon: 'request_quote' },
+  { to: '/customer/reviews', label: 'My Reviews', icon: 'star' },
+];
+
+const CustomerSidebar = () => {
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleLogout = () => {
+    setSigningOut(true);
+    setTimeout(() => {
+      logout();
+      navigate('/login');
+    }, 1000);
+  };
+
+  if (signingOut) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gray-950">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-500" />
+        <p className="mt-4 text-sm text-gray-400">Signing out…</p>
+      </div>
+    );
+  }
+
+  return (
+    <aside className="fixed left-0 top-0 h-screen w-64 flex flex-col bg-slate-900 border-r border-slate-800 shadow-xl z-50">
+      <div className="flex flex-col h-full py-6 px-4">
+
+        {/* Brand */}
+        <div className="flex items-center gap-3 mb-10 px-2">
+          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center">
+            <span className="material-symbols-outlined text-white">person</span>
+          </div>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-white leading-none">Customer Portal</h1>
+            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">Vehora</p>
+          </div>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 space-y-1">
+          {customerNavItems.map((item) => (
+            <NavLink key={item.to} to={item.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                }`
+              }>
+              <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Bottom */}
+        <div className="mt-auto border-t border-slate-800 pt-4 space-y-1">
+          <div className="px-4 py-3">
+            <p className="text-sm font-semibold text-white">{user?.fullName}</p>
+            <p className="text-xs text-slate-400">Customer</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors">
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
+            Sign Out
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  );
+};
+
+export default CustomerSidebar;

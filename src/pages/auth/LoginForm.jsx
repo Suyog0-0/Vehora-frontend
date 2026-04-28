@@ -26,7 +26,13 @@ const LoginForm = () => {
       const res = await api.post('/auth/login', data);
       const { token, role, fullName, staffId } = res.data;
       login(token, { role, fullName, staffId });
-      navigate('/dashboard');
+      
+      // Redirect based on role
+      if (role === 'Customer') {
+        navigate('/customer/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setServerError(err.response?.data?.message || 'Invalid email or password.');
     }
