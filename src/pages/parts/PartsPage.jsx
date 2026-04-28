@@ -77,16 +77,17 @@ const PartsPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['Part Name', 'Category', 'Price', 'Stock', 'Updated', ...(isAdmin ? ['Actions'] : [])].map((h) => (
+                {['S.No', 'Part Name', 'Category', 'Price', 'Stock', 'Updated', ...(isAdmin ? ['Actions'] : [])].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered?.length === 0
-                ? <tr><td colSpan={6}><EmptyState message="No parts found." /></td></tr>
-                : filtered?.map((p) => (
+                ? <tr><td colSpan={isAdmin ? 7 : 6}><EmptyState message="No parts found." /></td></tr>
+                : filtered?.map((p, i) => (
                   <tr key={p.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
                     <td className="px-6 py-4 font-semibold text-[#0b1c30]">{p.name}</td>
                     <td className="px-6 py-4"><Badge color="gray">{p.category}</Badge></td>
                     <td className="px-6 py-4 text-slate-600">Rs. {Number(p.price).toFixed(2)}</td>

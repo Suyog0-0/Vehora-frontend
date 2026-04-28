@@ -70,16 +70,17 @@ const CustomersPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => (
+                {['S.No', 'Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered?.length === 0
-                ? <tr><td colSpan={5}><EmptyState message="No customers found." /></td></tr>
-                : filtered?.map((c) => (
+                ? <tr><td colSpan={6}><EmptyState message="No customers found." /></td></tr>
+                : filtered?.map((c, i) => (
                   <tr key={c.id} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
                     <td className="px-6 py-4">
                       <p className="font-semibold text-[#0b1c30]">{c.fullName}</p>
                       <p className="text-xs text-slate-400">{c.email}</p>

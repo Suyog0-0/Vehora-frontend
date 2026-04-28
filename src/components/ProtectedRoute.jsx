@@ -7,6 +7,11 @@ const ProtectedRoute = ({ children, role }) => {
   if (!token) return <Navigate to="/login" replace />;
   if (role && user?.role !== role) return <Navigate to="/dashboard" replace />;
 
+  // Redirect customers away from staff dashboard
+  if (user?.role === 'Customer' && window.location.pathname === '/dashboard') {
+    return <Navigate to="/my-dashboard" replace />;
+  }
+
   return children;
 };
 
