@@ -26,19 +26,8 @@ export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverErr
   const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="New Part Request" subtitle="Specify part details for our logistics network to fulfill.">
       <div className="w-full max-w-2xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-2xl font-semibold text-[#0b1c30]">New Part Request</h2>
-            <p className="text-sm text-slate-500 mt-1">Specify part details for our logistics network to fulfill.</p>
-          </div>
-          <button onClick={onClose} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors text-slate-400">
-            <X size={20} />
-          </button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -156,19 +145,8 @@ export const EditPartRequestModal = ({ partRequest, onClose, onSubmit, isPending
   const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="Update Part Request" subtitle="Modify the details of your existing part request.">
       <div className="w-full max-w-2xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-2xl font-semibold text-[#0b1c30]">Update Part Request</h2>
-            <p className="text-sm text-slate-500 mt-1">Modify the details of your existing part request.</p>
-          </div>
-          <button onClick={onClose} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors text-slate-400">
-            <X size={20} />
-          </button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -265,19 +243,8 @@ export const EditPartRequestModal = ({ partRequest, onClose, onSubmit, isPending
 };
 
 export const ViewPartRequestModal = ({ partRequest, onClose }) => (
-  <Modal onClose={onClose}>
+  <Modal onClose={onClose} title="Part Request Details" subtitle="Full details of this part request.">
     <div className="w-full max-w-2xl">
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-        <div>
-          <h2 className="text-2xl font-semibold text-[#0b1c30]">Part Request Details</h2>
-          <p className="text-sm text-slate-500 mt-1">Full details of this part request.</p>
-        </div>
-        <button onClick={onClose} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors text-slate-400">
-          <X size={20} />
-        </button>
-      </div>
 
       <div className="bg-slate-50/50 rounded-xl p-6 space-y-4">
 
