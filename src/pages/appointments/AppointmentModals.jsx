@@ -30,22 +30,8 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
   const minDateString = minDate.toISOString().split('T')[0];
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="Book Service Appointment" subtitle="Vehora Core System">
       <div className="w-full max-w-xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
-            </div>
-            <div>
-              <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Book Service Appointment</h2>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -146,22 +132,8 @@ export const EditAppointmentModal = ({ appointment, onClose, onSubmit, isPending
   const minDateString = minDate.toISOString().split('T')[0];
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} title="Update Appointment" subtitle="Vehora Core System">
       <div className="w-full max-w-xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
-            </div>
-            <div>
-              <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Update Appointment</h2>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
-        </div>
 
         {serverError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
@@ -241,23 +213,8 @@ export const EditAppointmentModal = ({ appointment, onClose, onSubmit, isPending
 };
 
 export const ViewAppointmentModal = ({ appointment, onClose }) => (
-  <Modal onClose={onClose}>
+  <Modal onClose={onClose} title="Appointment Details" subtitle="Vehora Core System">
     <div className="w-full max-w-xl">
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>calendar_month</span>
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold text-[#0b1c30] leading-tight">Appointment Details</h2>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Vehora Core System</p>
-          </div>
-        </div>
-        <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
-      </div>
-
       <div className="space-y-4">
         <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
           <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '20px' }}>event</span>
