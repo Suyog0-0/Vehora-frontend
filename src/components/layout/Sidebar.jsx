@@ -1,34 +1,25 @@
+/* eslint-disable no-unused-vars */
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 
-const staffNavItems = [
+const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
   { to: '/customers', label: 'Customers', icon: 'groups' },
+  { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt' },
   { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
   { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
-  { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt' },
   { to: '/purchase-invoices', label: 'Purchase Invoices', icon: 'receipt_long', adminOnly: true },
   { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart', adminOnly: true },
   { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
-];
-
-const customerNavItems = [
-  { to: '/my-dashboard', label: 'My Dashboard', icon: 'dashboard' },
-  { to: '/my-appointments', label: 'Appointments', icon: 'calendar_month' },
-  { to: '/my-part-requests', label: 'Part Requests', icon: 'build' },
-  { to: '/my-reviews', label: 'My Reviews', icon: 'star' },
 ];
 
 const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'Admin';
-  const isCustomer = user?.role === 'Customer';
   const [signingOut, setSigningOut] = useState(false);
-
-  const navItems = isCustomer ? customerNavItems : staffNavItems;
 
   const handleLogout = () => {
     setSigningOut(true);
@@ -58,47 +49,55 @@ const Sidebar = () => {
           </div>
           <div>
             <h1 className="text-xl font-black tracking-tight text-white leading-none">Vehora</h1>
-            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">
-              {isCustomer ? 'Customer Portal' : 'Logistics Pro'}
-            </p>
+            <p className="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-0.5">Logistics Pro</p>
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             if (item.adminOnly && !isAdmin) return null;
             return (
-              <NavLink
-                key={item.to}
-                to={item.to}
+              <NavLink key={item.to} to={item.to}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
                   }`
-                }
-              >
-                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>
-                  {item.icon}
-                </span>
+                }>
+                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
                 {item.label}
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Bottom */}
+        {/* Bottom — clicking name goes to profile */}
         <div className="mt-auto border-t border-slate-800 pt-4 space-y-1">
-          <div className="px-4 py-3">
-            <p className="text-sm font-semibold text-white">{user?.fullName}</p>
-            <p className="text-xs text-slate-400">{user?.role}</p>
-          </div>
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                isActive ? 'bg-indigo-600/10' : 'hover:bg-slate-800/50'
+              }`
+            }
+          >
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center flex-shrink-0">
+              <span className="text-sm font-black text-white">
+                {user?.fullName?.charAt(0).toUpperCase()}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-white truncate">{user?.fullName}</p>
+              <p className="text-xs text-slate-400">{user?.role}</p>
+            </div>
+            <span className="material-symbols-outlined text-slate-500" style={{ fontSize: '16px' }}>chevron_right</span>
+          </NavLink>
+
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
-          >
+            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors">
             <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
             Sign Out
           </button>
