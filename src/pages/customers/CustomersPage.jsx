@@ -12,7 +12,7 @@ const CustomersPage = () => {
   const isAdmin = user?.role === 'Admin';
   const [modal, setModal] = useState(null);
   const [serverError, setServerError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [search, setSearch] = useState('');
 
   const { data: customers, isLoading } = useQuery({
@@ -45,7 +45,8 @@ const CustomersPage = () => {
   const filtered = customers?.filter((c) =>
     c.fullName.toLowerCase().includes(search.toLowerCase()) ||
     c.phone.includes(search) ||
-    c.vehicleNumber.toLowerCase().includes(search.toLowerCase())
+    c.vehicleNumber.toLowerCase().includes(search.toLowerCase()) ||
+    c.customerId.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -58,7 +59,7 @@ const CustomersPage = () => {
 
       <div className="mb-4">
         <Input
-          placeholder="Search by name, phone, or vehicle plate…"
+          placeholder="Search by name, phone, vehicle plate or customer ID…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
@@ -70,7 +71,7 @@ const CustomersPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['S.No', 'Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => (
+                {['Customer ID', 'Customer', 'Phone', 'Vehicle', 'Registered By', 'Actions'].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
@@ -78,9 +79,13 @@ const CustomersPage = () => {
             <tbody className="divide-y divide-slate-100">
               {filtered?.length === 0
                 ? <tr><td colSpan={6}><EmptyState message="No customers found." /></td></tr>
-                : filtered?.map((c, i) => (
+                : filtered?.map((c) => (
                   <tr key={c.id} className="hover:bg-indigo-50/30 transition-colors">
-                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
+                    <td className="px-6 py-4">
+                      <span className="font-mono text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">
+                        {c.customerId}
+                      </span>
+                    </td>
                     <td className="px-6 py-4">
                       <p className="font-semibold text-[#0b1c30]">{c.fullName}</p>
                       <p className="text-xs text-slate-400">{c.email}</p>
@@ -113,13 +118,7 @@ const CustomersPage = () => {
         </div>
       )}
 
-      {modal?.mode === 'view' && (
-        <ViewCustomerModal
-          customer={modal.data}
-          onClose={closeModal}
-        />
-      )}
-
+      {modal?.mode === 'view' && <ViewCustomerModal customer={modal.data} onClose={closeModal} />}
       {modal?.mode === 'create' && (
         <CreateCustomerModal
           onClose={closeModal}
@@ -128,7 +127,6 @@ const CustomersPage = () => {
           serverError={serverError}
         />
       )}
-
       {modal?.mode === 'edit' && (
         <EditCustomerModal
           customer={modal.data}
@@ -138,7 +136,6 @@ const CustomersPage = () => {
           serverError={serverError}
         />
       )}
-
       {deleteTarget && (
         <DeleteModal
           title="Delete Customer?"
