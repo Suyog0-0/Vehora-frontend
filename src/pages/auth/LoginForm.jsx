@@ -1,4 +1,3 @@
-// src/pages/auth/LoginForm.jsx
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -13,12 +12,11 @@ const schema = z.object({
 });
 
 const LoginForm = () => {
-  console.log('API baseURL:', api.defaults.baseURL);
   const navigate = useNavigate();
   const { login } = useAuthStore();
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loginType, setLoginType] = useState('staff'); // 'staff' | 'customer'
+  const [loginType, setLoginType] = useState('staff');
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
   });
@@ -27,33 +25,17 @@ const LoginForm = () => {
     setServerError('');
     try {
       const endpoint = loginType === 'customer' ? '/auth/customer-login' : '/auth/login';
-      
-      console.log('=== LOGIN DEBUG ===');
-      console.log('Endpoint:', endpoint);
-      console.log('Base URL:', api.defaults.baseURL);
-      console.log('Full URL:', `${api.defaults.baseURL}${endpoint}`);
-      console.log('Payload:', data);
-      
       const res = await api.post(endpoint, data);
-      
-      console.log('Response status:', res.status);
-      console.log('Response data:', res.data);
-      
       const { token, role, fullName, staffId } = res.data;
       login(token, { role, fullName, staffId });
-      navigate('/dashboard');
+
+      // Redirect based on role
+      if (role === 'Customer') {
+        navigate('/my-dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
-      console.log('=== LOGIN ERROR ===');
-      console.log('Error object:', err);
-      console.log('Error message:', err.message);
-      console.log('Error code:', err.code);
-      console.log('Response:', err.response);
-      console.log('Response status:', err.response?.status);
-      console.log('Response data:', err.response?.data);
-      console.log('Request config:', err.config);
-      console.log('Request URL:', err.config?.url);
-      console.log('Request baseURL:', err.config?.baseURL);
-      
       if (err.code === 'ERR_NETWORK' || !err.response) {
         setServerError(`Network error — cannot reach server. Is it running on ${api.defaults.baseURL}?`);
       } else {
