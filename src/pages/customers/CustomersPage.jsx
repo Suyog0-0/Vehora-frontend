@@ -101,13 +101,21 @@ const CustomersPage = () => {
                         <Button size="sm" variant="secondary" onClick={() => setModal({ mode: 'view', data: c })}>
                           <Eye size={13} /> View
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => openEdit(c)}>
-                          <Pencil size={13} /> Edit
-                        </Button>
-                        {isAdmin && (
-                          <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: c.id, name: c.fullName })}>
-                            <Trash2 size={13} /> Delete
-                          </Button>
+
+                        {c.isDefault ? (
+                          <span className="text-xs text-slate-400 italic">Default — protected</span>
+                        ) : (
+                          <>
+                            <Button size="sm" variant="secondary" onClick={() => openEdit(c)}>
+                              <Pencil size={13} /> Edit
+                            </Button>
+
+                            {isAdmin && (
+                              <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: c.id, name: c.fullName })}>
+                                <Trash2 size={13} /> Delete
+                              </Button>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>
