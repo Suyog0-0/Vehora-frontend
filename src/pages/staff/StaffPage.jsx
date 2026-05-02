@@ -9,7 +9,7 @@ const StaffPage = () => {
   const qc = useQueryClient();
   const [modal, setModal] = useState(null);
   const [serverError, setServerError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const { data: staff, isLoading } = useQuery({
     queryKey: ['staff'],
@@ -51,7 +51,7 @@ const StaffPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['S.No', 'Name', 'Email', 'Phone', 'Role', 'Status', 'Actions'].map((h) => (
+                {['Staff ID', 'Name', 'Email', 'Phone', 'Role', 'Status', 'Actions'].map((h) => (
                   <th key={h} className="px-6 py-4">{h}</th>
                 ))}
               </tr>
@@ -59,23 +59,31 @@ const StaffPage = () => {
             <tbody className="divide-y divide-slate-100">
               {staff?.length === 0
                 ? <tr><td colSpan={7}><EmptyState /></td></tr>
-                : staff?.map((s, i) => (
+                : staff?.map((s) => (
                   <tr key={s.id} className="hover:bg-indigo-50/30 transition-colors">
-                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
+                    <td className="px-6 py-4">
+                      <span className="font-mono text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">
+                        {s.staffId}
+                      </span>
+                    </td>
                     <td className="px-6 py-4 font-semibold text-[#0b1c30]">{s.fullName}</td>
                     <td className="px-6 py-4 text-slate-600">{s.email}</td>
                     <td className="px-6 py-4 text-slate-600">{s.phone}</td>
                     <td className="px-6 py-4"><Badge color={s.role === 'Admin' ? 'violet' : 'gray'}>{s.role}</Badge></td>
                     <td className="px-6 py-4"><Badge color={s.isActive ? 'green' : 'red'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></td>
                     <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>
-                          <Pencil size={13} /> Edit
-                        </Button>
-                        <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: s.id, name: s.fullName })}>
-                          <Trash2 size={13} /> Delete
-                        </Button>
-                      </div>
+                      {s.isDefault ? (
+                        <span className="text-xs text-slate-400 italic">Default — protected</span>
+                      ) : (
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>
+                            <Pencil size={13} /> Edit
+                          </Button>
+                          <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: s.id, name: s.fullName })}>
+                            <Trash2 size={13} /> Delete
+                          </Button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -105,7 +113,7 @@ const StaffPage = () => {
       {deleteTarget && (
         <DeleteModal
           title="Delete Staff Member?"
-          description={`Are you sure you want to remove "${deleteTarget.name}"? This action cannot be undone and will revoke all access immediately.`}
+          description={`Are you sure you want to remove "${deleteTarget.name}"? This action cannot be undone.`}
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => deleteMutation.mutate(deleteTarget.id)}
           isPending={deleteMutation.isPending}
