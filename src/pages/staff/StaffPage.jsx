@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye } from 'lucide-react';
 import api from '../../api/axios';
 import { PageHeader, Button, Badge, EmptyState, Spinner, DeleteModal } from '../../components/ui';
-import { CreateStaffModal, EditStaffModal } from './StaffModals';
+import { CreateStaffModal, EditStaffModal, ViewStaffModal } from './StaffModals';
 
 const StaffPage = () => {
   const qc = useQueryClient();
@@ -72,18 +72,25 @@ const StaffPage = () => {
                     <td className="px-6 py-4"><Badge color={s.role === 'Admin' ? 'violet' : 'gray'}>{s.role}</Badge></td>
                     <td className="px-6 py-4"><Badge color={s.isActive ? 'green' : 'red'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></td>
                     <td className="px-6 py-4">
-                      {s.isDefault ? (
-                        <span className="text-xs text-slate-400 italic">Default — protected</span>
-                      ) : (
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>
-                            <Pencil size={13} /> Edit
-                          </Button>
-                          <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: s.id, name: s.fullName })}>
-                            <Trash2 size={13} /> Delete
-                          </Button>
-                        </div>
-                      )}
+                      <div className="flex gap-2">
+                        {/* View — always available */}
+                        <Button size="sm" variant="secondary" onClick={() => setModal({ mode: 'view', data: s })}>
+                          <Eye size={13} /> View
+                        </Button>
+
+                        {s.isDefault ? (
+                          <span className="text-xs text-slate-400 italic self-center">Default — protected</span>
+                        ) : (
+                          <>
+                            <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>
+                              <Pencil size={13} /> Edit
+                            </Button>
+                            <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: s.id, name: s.fullName })}>
+                              <Trash2 size={13} /> Delete
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -92,6 +99,9 @@ const StaffPage = () => {
         </div>
       )}
 
+      {modal?.mode === 'view' && (
+        <ViewStaffModal staff={modal.data} onClose={closeModal} />
+      )}
       {modal?.mode === 'create' && (
         <CreateStaffModal
           onClose={closeModal}
