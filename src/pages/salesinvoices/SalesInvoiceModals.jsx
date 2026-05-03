@@ -12,6 +12,7 @@ export const CreateSalesInvoiceModal = ({
   onClose, onSubmit, isPending, serverError, customers, parts,
 }) => {
   const [customerId, setCustomerId] = useState('');
+  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [isPaid, setIsPaid] = useState(true);
   const [notes, setNotes] = useState('');
   const [items, setItems] = useState([{ partId: '', quantity: 1, unitPrice: '' }]);
@@ -41,6 +42,7 @@ export const CreateSalesInvoiceModal = ({
   const validate = () => {
     const newErrors = {};
     if (!customerId) newErrors.customerId = 'Please select a customer.';
+    if (!invoiceDate) newErrors.invoiceDate = 'Please select a date.';
     items.forEach((item, i) => {
       if (!item.partId) newErrors[`part_${i}`] = 'Select a part.';
       if (!item.quantity || item.quantity <= 0) newErrors[`qty_${i}`] = 'Must be > 0.';
@@ -54,6 +56,7 @@ export const CreateSalesInvoiceModal = ({
     if (!validate()) return;
     onSubmit({
       customerId: parseInt(customerId),
+      invoiceDate: new Date(invoiceDate).toISOString(),
       isPaid,
       notes: notes || null,
       items: items.map((item) => ({
@@ -90,8 +93,8 @@ export const CreateSalesInvoiceModal = ({
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
           {serverError && <ErrorMsg message={serverError} />}
 
-          {/* Customer + Payment */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Customer + Invoice Date + Payment — 3 columns like purchase invoice */}
+          <div className="grid grid-cols-3 gap-4">
             <Field label="Customer" error={errors.customerId}>
               <div className="relative">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: '18px' }}>person</span>
@@ -106,6 +109,15 @@ export const CreateSalesInvoiceModal = ({
                   ))}
                 </select>
               </div>
+            </Field>
+
+            <Field label="Invoice Date" error={errors.invoiceDate}>
+              <input
+                type="date"
+                value={invoiceDate}
+                onChange={(e) => setInvoiceDate(e.target.value)}
+                className="w-full py-3 px-4 bg-slate-100 border-none rounded-lg text-sm text-[#0b1c30] focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all"
+              />
             </Field>
 
             <Field label="Payment Status">
