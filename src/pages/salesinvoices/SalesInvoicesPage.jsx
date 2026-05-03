@@ -51,6 +51,16 @@ const SalesInvoicesPage = () => {
     onError: (e) => alert(e.response?.data?.message || 'Failed to mark as paid.'),
   });
 
+
+  // Resend email 
+
+  const resendEmailMutation = useMutation({
+    mutationFn: (id) => api.post(`/salesinvoices/${id}/send-email`, {}),
+    onSuccess: () => qc.invalidateQueries(['salesinvoices']),
+    onError: (e) => alert(e.response?.data?.message || 'Failed to send email.'),
+  });
+
+  // Helpers
   const openCreate = () => {
     setServerError('');
     setModal({ mode: 'create' });
@@ -95,10 +105,8 @@ const SalesInvoicesPage = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <tr>
-                {['Invoice', 'Customer', 'Vehicle', 'Items', 'Discount', 'Total', 'Payment', 'Created By', 'Actions'].map(
-                  (h) => (
-                    <th key={h} className="px-5 py-4">{h}</th>
-                  )
+                {['Invoice', 'Customer', 'Vehicle', 'Items', 'Discount', 'Total', 'Payment', 'Email', 'Actions'].map(
+                  (h) => <th key={h} className="px-5 py-4">{h}</th>
                 )}
               </tr>
             </thead>
@@ -140,7 +148,41 @@ const SalesInvoicesPage = () => {
                         {inv.isPaid ? 'Paid' : 'Unpaid'}
                       </Badge>
                     </td>
+                    
+                    <td className="px-5 py-4">
+                      {inv.emailSent ? (
+                        <div className="flex items-center gap-1.5">
+                          {/* Sent badge */}
+                          <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-600 border border-indigo-100 px-2 py-1 rounded-full text-xs font-semibold">
+                            <MailCheck size={11} />
+                            Sent
+                          </span>
+                          {/* Resend icon */}
+                          <button
+                            onClick={() => resendEmailMutation.mutate(inv.id)}
+                            disabled={resendEmailMutation.isPending}
+                            title="Resend invoice email"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 transition-colors disabled:opacity-40"
+                          >
+                            <Mail size={13} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => resendEmailMutation.mutate(inv.id)}
+                          disabled={resendEmailMutation.isPending}
+                          title="Send invoice email"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 transition-colors disabled:opacity-40"
+                        >
+                          <Mail size={12} />
+                          Send
+                        </button>
+                      )}
+                    </td>
+
                     <td className="px-5 py-4 text-slate-500">{inv.createdByName}</td>
+
+
                     <td className="px-5 py-4">
                       <Button
                         size="sm"
