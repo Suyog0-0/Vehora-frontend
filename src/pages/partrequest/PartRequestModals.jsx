@@ -20,10 +20,56 @@ export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverErr
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ ...formData, maxPrice: formData.maxPrice ? parseFloat(formData.maxPrice) : null });
+    try {
+      // Validate form data
+      if (!formData.partName || formData.partName.trim().length === 0) {
+        throw new Error('Part name is required');
+      }
+      
+      if (!formData.category || formData.category.trim().length === 0) {
+        throw new Error('Category is required');
+      }
+      
+      if (!formData.vehicleCompatibility || formData.vehicleCompatibility.trim().length === 0) {
+        throw new Error('Vehicle compatibility is required');
+      }
+      
+      if (!formData.quantityRequested || formData.quantityRequested < 1) {
+        throw new Error('Quantity must be at least 1');
+      }
+      
+      if (formData.quantityRequested > 100) {
+        throw new Error('Quantity cannot exceed 100');
+      }
+      
+      // Validate max price if provided
+      let maxPrice = null;
+      if (formData.maxPrice && formData.maxPrice.trim().length > 0) {
+        maxPrice = parseFloat(formData.maxPrice);
+        if (isNaN(maxPrice) || maxPrice <= 0) {
+          throw new Error('Maximum price must be a valid positive number');
+        }
+        if (maxPrice > 100000) {
+          throw new Error('Maximum price seems too high, please verify');
+        }
+      }
+      
+      // Submit the form
+      onSubmit({ ...formData, maxPrice });
+    } catch (error) {
+      console.error('Form validation error:', error);
+      // Let the parent component handle the error
+      throw error;
+    }
   };
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => {
+    try {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    } catch (error) {
+      console.error('Error updating form data:', error);
+    }
+  };
 
   return (
     <Modal onClose={onClose} title="New Part Request" subtitle="Specify part details for our logistics network to fulfill.">

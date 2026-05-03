@@ -3,15 +3,28 @@ import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 
-const navItems = [
+const customerNavItems = [
+  { to: '/my-dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/my-appointments', label: 'Book Appointment', icon: 'calendar_month' },
+  { to: '/my-part-requests', label: 'Part Request', icon: 'inventory' },
+  { to: '/my-reviews', label: 'Service Review', icon: 'star' },
+];
+
+const staffNavItems = [
+  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
+  { to: '/customers', label: 'Customers', icon: 'groups' },
+];
+
+const adminNavItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
   { to: '/customers', label: 'Customers', icon: 'groups' },
   { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt' },
-  { to: '/staff', label: 'Staff', icon: 'badge', adminOnly: true },
-  { to: '/vendors', label: 'Vendors', icon: 'storefront', adminOnly: true },
-  { to: '/purchase-invoices', label: 'Purchase Invoices', icon: 'receipt_long', adminOnly: true },
-  { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart', adminOnly: true },
+  { to: '/staff', label: 'Staff', icon: 'badge' },
+  { to: '/vendors', label: 'Vendors', icon: 'storefront' },
+  { to: '/purchase-invoices', label: 'Purchase Invoices', icon: 'receipt_long' },
+  { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart' },
   { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
 ];
 
@@ -19,7 +32,17 @@ const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'Admin';
+  const isStaff = user?.role === 'Staff';
+  const isCustomer = user?.role === 'Customer';
   const [signingOut, setSigningOut] = useState(false);
+
+  // Get navigation items based on user role
+  const getNavItems = () => {
+    if (isCustomer) return customerNavItems;
+    if (isAdmin) return adminNavItems;
+    if (isStaff) return staffNavItems;
+    return [];
+  };
 
   const handleLogout = () => {
     setSigningOut(true);
@@ -55,22 +78,19 @@ const Sidebar = () => {
 
         {/* Nav */}
         <nav className="flex-1 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            if (item.adminOnly && !isAdmin) return null;
-            return (
-              <NavLink key={item.to} to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
-                  }`
-                }>
-                <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
-                {item.label}
-              </NavLink>
-            );
-          })}
+          {getNavItems().map((item) => (
+            <NavLink key={item.to} to={item.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                }`
+              }>
+              <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
         {/* Bottom — clicking name goes to profile */}
