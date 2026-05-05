@@ -132,8 +132,10 @@ const PartRequestsPage = () => {
                     <td className="px-6 py-4">
                       {request.maxPrice ? (
                         <div className="flex items-center gap-1">
-                          <DollarSign size={14} className="text-slate-400" />
-                          <span className="text-slate-600">{Number(request.maxPrice).toFixed(2)}</span>
+                          <span className="text-xs font-medium text-slate-400">Rs.</span>
+                          <span className="text-slate-600 font-medium">
+                            {Number(request.maxPrice).toLocaleString('en-NP', { minimumFractionDigits: 2 })}
+                          </span>
                         </div>
                       ) : (
                         <span className="text-slate-400 text-sm">No limit</span>
