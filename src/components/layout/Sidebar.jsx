@@ -4,7 +4,8 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAuthStore from '../../store/authStore';
 import api from '../../api/axios';
-import NotificationModal from './NotificationModal';
+import NotificationDropdown from './NotificationDropdown';
+import ToastContainer from '../ui/ToastContainer';
 
 const customerNavItems = [
   { to: '/my-dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -46,7 +47,23 @@ const Sidebar = () => {
     queryFn: async () => {
       try {
         const response = await api.get('/notification/low-stock/count');
-        return response.data?.data || 0;
+        const count = response.data?.data || 0;
+        
+        // Show automatic toast notification when low stock items are detected
+        if (count > 0 && typeof window !== 'undefined' && window.showToast) {
+          // Only show toast on initial load or when count increases
+          const previousCount = window.previousLowStockCount || 0;
+          if (count > previousCount) {
+            window.showToast(
+              `${count} part${count > 1 ? 's' : ''} running low on stock (below 10 units)`,
+              'warning',
+              5000
+            );
+          }
+          window.previousLowStockCount = count;
+        }
+        
+        return count;
       } catch (error) {
         console.error('Failed to fetch notification count:', error);
         return 0;
@@ -166,13 +183,16 @@ const Sidebar = () => {
         </div>
       </aside>
 
-      {/* Notification Modal */}
+      {/* Notification Dropdown */}
       {isAdmin && (
-        <NotificationModal 
+        <NotificationDropdown 
           isOpen={showNotifications} 
           onClose={() => setShowNotifications(false)} 
         />
       )}
+      
+      {/* Toast Container */}
+      <ToastContainer />
     </>
   );
 };
