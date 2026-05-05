@@ -19,7 +19,7 @@ const editSchema = z.object({
   isActive: z.boolean(),
 });
 
-const StaffForm = ({ id, defaultValues, schema, onSubmit, serverError, isEdit }) => {
+const StaffForm = ({ id, defaultValues, schema, onSubmit, serverError, isEdit, lockedRole }) => {
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     defaultValues,
@@ -45,12 +45,14 @@ const StaffForm = ({ id, defaultValues, schema, onSubmit, serverError, isEdit })
         </Field>
       )}
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Role" error={errors.role?.message}>
-          <Select {...register('role')}>
-            <option value="Staff">Staff</option>
-            <option value="Admin">Admin</option>
-          </Select>
-        </Field>
+        {!lockedRole && (
+          <Field label="Role" error={errors.role?.message}>
+            <Select {...register('role')}>
+              <option value="Staff">Staff</option>
+              <option value="Admin">Admin</option>
+            </Select>
+          </Field>
+        )}
         {isEdit && (
           <Field label="Status">
             <Select {...register('isActive', { setValueAs: (v) => v === 'true' })}>
@@ -64,7 +66,50 @@ const StaffForm = ({ id, defaultValues, schema, onSubmit, serverError, isEdit })
   );
 };
 
-// ─── View Staff Modal (invoice-style) ─────────────────────────────────────────
+// ─── Role Picker Modal ────────────────────────────────────────────────────────
+
+export const RolePickerModal = ({ onClose, onPick }) => (
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div className="bg-white w-full max-w-sm rounded-xl shadow-2xl p-8">
+      <h2 className="text-xl font-bold text-[#0b1c30] mb-1">Add Staff Member</h2>
+      <p className="text-sm text-slate-400 mb-6">What type of account do you want to create?</p>
+      <div className="space-y-3">
+        <button
+          onClick={() => onPick('Staff')}
+          className="w-full flex items-center gap-4 px-5 py-4 rounded-xl border-2 border-slate-100 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all text-left group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-200 transition-colors">
+            <span className="material-symbols-outlined text-indigo-600" style={{ fontSize: '20px' }}>badge</span>
+          </div>
+          <div>
+            <p className="font-bold text-[#0b1c30] text-sm">Staff</p>
+            <p className="text-xs text-slate-400">Can manage inventory and customers</p>
+          </div>
+        </button>
+        <button
+          onClick={() => onPick('Admin')}
+          className="w-full flex items-center gap-4 px-5 py-4 rounded-xl border-2 border-slate-100 hover:border-violet-300 hover:bg-violet-50/50 transition-all text-left group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0 group-hover:bg-violet-200 transition-colors">
+            <span className="material-symbols-outlined text-violet-600" style={{ fontSize: '20px' }}>shield_person</span>
+          </div>
+          <div>
+            <p className="font-bold text-[#0b1c30] text-sm">Admin</p>
+            <p className="text-xs text-slate-400">Full access to all features and settings</p>
+          </div>
+        </button>
+      </div>
+      <button
+        onClick={onClose}
+        className="w-full mt-4 py-2.5 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+);
+
+// ─── View Staff Modal ─────────────────────────────────────────────────────────
 
 export const ViewStaffModal = ({ staff, onClose }) => (
   <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
@@ -109,22 +154,11 @@ export const ViewStaffModal = ({ staff, onClose }) => (
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Status</p>
-            <div
-              className={`p-3 rounded-xl flex items-center gap-2 ${
-                staff.isActive
-                  ? 'bg-emerald-50 border border-emerald-200'
-                  : 'bg-red-50 border border-red-200'
-              }`}
-            >
-              <span
-                className={`material-symbols-outlined ${staff.isActive ? 'text-emerald-500' : 'text-red-500'}`}
-                style={{ fontSize: '18px' }}
-              >
+            <div className={`p-3 rounded-xl flex items-center gap-2 ${staff.isActive ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}`}>
+              <span className={`material-symbols-outlined ${staff.isActive ? 'text-emerald-500' : 'text-red-500'}`} style={{ fontSize: '18px' }}>
                 {staff.isActive ? 'check_circle' : 'cancel'}
               </span>
-              <span
-                className={`text-sm font-semibold ${staff.isActive ? 'text-emerald-700' : 'text-red-700'}`}
-              >
+              <span className={`text-sm font-semibold ${staff.isActive ? 'text-emerald-700' : 'text-red-700'}`}>
                 {staff.isActive ? 'Active' : 'Inactive'}
               </span>
             </div>
@@ -183,31 +217,6 @@ export const ViewStaffModal = ({ staff, onClose }) => (
           </table>
         </div>
 
-        {/* Activity Panel */}
-        <div className="bg-[#0b1c30] rounded-xl p-6 text-white">
-          <p className="font-bold mb-4">Account Activity</p>
-          <div className="space-y-4">
-            <div className="flex gap-3">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
-              <div>
-                <p className="text-sm font-medium">Account Created</p>
-                <p className="text-xs text-slate-400">
-                  {new Date(staff.createdAt).toLocaleDateString('en-IN', {
-                    day: 'numeric', month: 'long', year: 'numeric',
-                  })}
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <div className="w-2 h-2 rounded-full bg-indigo-400 mt-1.5 shrink-0"></div>
-              <div>
-                <p className="text-sm font-medium">Current Role</p>
-                <p className="text-xs text-slate-400">{staff.role}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
 
       {/* Footer */}
@@ -223,18 +232,18 @@ export const ViewStaffModal = ({ staff, onClose }) => (
   </div>
 );
 
-// ─── Create / Edit Modals (unchanged) ─────────────────────────────────────────
+// ─── Create / Edit Modals ─────────────────────────────────────────────────────
 
-export const CreateStaffModal = ({ onClose, onSubmit, isPending, serverError }) => (
+export const CreateStaffModal = ({ onClose, onSubmit, isPending, serverError, lockedRole }) => (
   <Modal
-    title="Add Staff Member"
-    subtitle="Create a new staff account."
+    title={lockedRole === 'Admin' ? 'Add Admin' : 'Add Staff Member'}
+    subtitle={lockedRole === 'Admin' ? 'Create a new admin account.' : 'Create a new staff account.'}
     onClose={onClose}
     footer={
       <>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button type="submit" form="staff-form" disabled={isPending}>
-          {isPending ? 'Saving…' : 'Create Staff'}
+          {isPending ? 'Saving…' : lockedRole === 'Admin' ? 'Create Admin' : 'Create Staff'}
         </Button>
       </>
     }
@@ -242,8 +251,9 @@ export const CreateStaffModal = ({ onClose, onSubmit, isPending, serverError }) 
     <StaffForm
       id="staff-form"
       schema={createSchema}
-      defaultValues={{ role: 'Staff' }}
+      defaultValues={{ role: lockedRole ?? 'Staff' }}
       isEdit={false}
+      lockedRole={lockedRole}
       onSubmit={onSubmit}
       serverError={serverError}
     />
