@@ -69,6 +69,7 @@ const AppointmentsPage = () => {
   const getStatusBadge = (status) => {
     const colors = {
       'Scheduled': 'blue',
+      'Confirmed': 'green',
       'Completed': 'green',
       'Cancelled': 'red',
       'In Progress': 'yellow'
@@ -134,9 +135,9 @@ const AppointmentsPage = () => {
                         <Button size="sm" variant="secondary" onClick={() => openView(appointment)}>
                           <Eye size={13} /> View
                         </Button>
-                        {appointment.status === 'Scheduled' && (
+                        {(appointment.status === 'Scheduled' || appointment.status === 'Confirmed') && (
                           <>
-                            <Button size="sm" variant="secondary" onClick={() => openEdit(appointment)}>
+                            <Button size="sm" variant="secondary" onClick={() => openEdit(appointment)} disabled={appointment.status === 'Confirmed'}>
                               <Edit size={13} /> Edit
                             </Button>
                             <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: appointment.id, date: appointment.scheduledDate })}>

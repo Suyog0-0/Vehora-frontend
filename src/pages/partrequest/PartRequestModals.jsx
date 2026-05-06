@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { X, AlertCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { X, AlertCircle, Package } from 'lucide-react';
 import { Modal, Button } from '../../components/ui';
+import api from '../../api/axios';
 
 const categories = [
   'Engine', 'Transmission', 'Brakes', 'Suspension', 'Electrical',
@@ -15,7 +17,22 @@ const labelClass = "block text-xs font-semibold text-slate-500 uppercase trackin
 export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
     partName: '', category: '', manufacturer: '', partNumber: '',
-    vehicleCompatibility: '', quantityRequested: 1, maxPrice: '', description: ''
+    vehicleCompatibility: '', quantityRequested: 1, maxPrice: '', description: '',
+    requestType: 'available' // 'available' or 'custom'
+  });
+
+  // Fetch available parts from inventory
+  const { data: availableParts, isLoading: partsLoading } = useQuery({
+    queryKey: ['availableParts'],
+    queryFn: async () => {
+      try {
+        const response = await api.get('/parts');
+        return response.data || [];
+      } catch (error) {
+        console.error('Failed to fetch available parts:', error);
+        return [];
+      }
+    },
   });
 
   const handleSubmit = (e) => {
@@ -63,6 +80,28 @@ export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverErr
     }
   };
 
+  const handlePartSelection = (part) => {
+    setFormData(prev => ({
+      ...prev,
+      partName: part.name,
+      category: part.category,
+      manufacturer: '', // Will be filled from available part data if available
+      partNumber: '', // Will be filled from available part data if available
+      requestType: 'available'
+    }));
+  };
+
+  const handleCustomPart = () => {
+    setFormData(prev => ({
+      ...prev,
+      partName: '',
+      category: '',
+      manufacturer: '',
+      partNumber: '',
+      requestType: 'custom'
+    }));
+  };
+
   const handleChange = (field, value) => {
     try {
       setFormData(prev => ({ ...prev, [field]: value }));
@@ -85,17 +124,95 @@ export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverErr
         <div className="bg-slate-50/50 rounded-xl p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
 
+            {/* Request Type Selection */}
+            <div>
+              <label className={labelClass}>Request Type</label>
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, requestType: 'available' }))}
+                  className={`flex-1 py-3 px-4 rounded-lg border-2 font-medium transition-all ${
+                    formData.requestType === 'available'
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  <Package size={18} className="inline mr-2" />
+                  Available Part
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCustomPart}
+                  className={`flex-1 py-3 px-4 rounded-lg border-2 font-medium transition-all ${
+                    formData.requestType === 'custom'
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  <span className="material-symbols-outlined inline mr-2" style={{ fontSize: '18px' }}>add_circle</span>
+                  Custom Part
+                </button>
+              </div>
+            </div>
+
+            {/* Available Parts Selection */}
+            {formData.requestType === 'available' && (
+              <div>
+                <label className={labelClass}>Select Available Part</label>
+                <div className="relative">
+                  <select 
+                    value={formData.partName} 
+                    onChange={(e) => {
+                      const selectedPart = availableParts?.find(p => p.name === e.target.value);
+                      if (selectedPart) {
+                        handlePartSelection(selectedPart);
+                      }
+                    }} 
+                    required 
+                    className={selectClass}
+                    disabled={partsLoading}
+                  >
+                    <option value="">Select from available parts</option>
+                    {availableParts?.filter(part => part.stockQuantity > 0).map(part => (
+                      <option key={part.id} value={part.name}>
+                        {part.name} (Stock: {part.stockQuantity}) - ${part.price?.toFixed(2)}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-slate-400" style={{ fontSize: '18px' }}>expand_more</span>
+                </div>
+                {partsLoading && (
+                  <p className="text-xs text-slate-500 mt-1">Loading available parts...</p>
+                )}
+              </div>
+            )}
+
             {/* Part Name + Category */}
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className={labelClass}>Part Name</label>
-                <input type="text" placeholder="e.g. Turbocharger Housing" value={formData.partName}
-                  onChange={(e) => handleChange('partName', e.target.value)} required className={inputClass} />
+                <label className={labelClass}>
+                  {formData.requestType === 'available' ? 'Selected Part' : 'Part Name'}
+                </label>
+                <input 
+                  type="text" 
+                  placeholder={formData.requestType === 'available' ? "Selected part will appear here" : "e.g. Turbocharger Housing"} 
+                  value={formData.partName}
+                  onChange={(e) => handleChange('partName', e.target.value)} 
+                  required 
+                  className={inputClass} 
+                  disabled={formData.requestType === 'available'}
+                />
               </div>
               <div>
                 <label className={labelClass}>Category</label>
                 <div className="relative">
-                  <select value={formData.category} onChange={(e) => handleChange('category', e.target.value)} required className={selectClass}>
+                  <select 
+                    value={formData.category} 
+                    onChange={(e) => handleChange('category', e.target.value)} 
+                    required 
+                    className={selectClass}
+                    disabled={formData.requestType === 'available'}
+                  >
                     <option value="">Select Category</option>
                     {categories.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>

@@ -32,6 +32,12 @@ const adminNavItems = [
   { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
 ];
 
+const adminCustomerRequestsItems = [
+  { to: '/admin/customer-requests/parts', label: 'Part Requests', icon: 'inventory' },
+  { to: '/admin/customer-requests/appointments', label: 'Service Appointments', icon: 'calendar_month' },
+  { to: '/admin/customer-requests/reviews', label: 'Service Reviews', icon: 'star' },
+];
+
 const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
@@ -148,6 +154,28 @@ const Sidebar = () => {
                 {item.label}
               </NavLink>
             ))}
+            
+            {/* Customer Requests Section - Admin Only */}
+            {isAdmin && (
+              <div className="pt-4 mt-4 border-t border-slate-700">
+                <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  Customer Requests
+                </p>
+                {adminCustomerRequestsItems.map((item) => (
+                  <NavLink key={item.to} to={item.to}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'text-white bg-indigo-600/10 border-r-4 border-indigo-500'
+                          : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                      }`
+                    }>
+                    <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '20px' }}>{item.icon}</span>
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
           </nav>
 
           {/* Bottom — clicking name goes to profile */}

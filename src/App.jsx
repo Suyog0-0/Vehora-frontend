@@ -17,6 +17,9 @@ import AppointmentsPage from './pages/appointments/AppointmentsPage';
 import PartRequestsPage from './pages/partrequest/PartRequestsPage';
 import ServiceReviewsPage from './pages/reviews/ServiceReviewsPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import PartRequestsManagementPage from './pages/admin/customer-requests/PartRequestsManagementPage';
+import AppointmentsManagementPage from './pages/admin/customer-requests/AppointmentsManagementPage';
+import ReviewsManagementPage from './pages/admin/customer-requests/ReviewsManagementPage';
 
 const queryClient = new QueryClient();
 
@@ -50,6 +53,11 @@ function App() {
             <Route path="/reports/financial" element={<ProtectedRoute role="Admin"><FinancialReportsPage /></ProtectedRoute>} />
             <Route path="/reports/customers" element={<CustomerReportsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+
+            {/* Admin Customer Requests Management */}
+            <Route path="/admin/customer-requests/parts" element={<ProtectedRoute role="Admin"><PartRequestsManagementPage /></ProtectedRoute>} />
+            <Route path="/admin/customer-requests/appointments" element={<ProtectedRoute role="Admin"><AppointmentsManagementPage /></ProtectedRoute>} />
+            <Route path="/admin/customer-requests/reviews" element={<ProtectedRoute role="Admin"><ReviewsManagementPage /></ProtectedRoute>} />
 
             {/* Customer pages */}
             <Route path="/my-dashboard" element={<CustomerDashboardPage />} />
