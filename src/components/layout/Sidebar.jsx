@@ -12,6 +12,8 @@ const customerNavItems = [
   { to: '/my-appointments', label: 'Book Appointment', icon: 'calendar_month' },
   { to: '/my-part-requests', label: 'Part Request', icon: 'inventory' },
   { to: '/my-reviews', label: 'Service Review', icon: 'star' },
+  { to: '/my-purchase-history', label: 'Purchase History', icon: 'receipt' },
+  { to: '/my-service-history', label: 'Service History', icon: 'history' },
 ];
 
 const staffNavItems = [

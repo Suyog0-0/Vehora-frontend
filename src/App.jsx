@@ -16,6 +16,8 @@ import CustomerDashboardPage from './pages/customerdashboard/CustomerDashboardPa
 import AppointmentsPage from './pages/appointments/AppointmentsPage';
 import PartRequestsPage from './pages/partrequest/PartRequestsPage';
 import ServiceReviewsPage from './pages/reviews/ServiceReviewsPage';
+import PurchaseHistoryPage from './pages/customer/PurchaseHistoryPage';
+import ServiceHistoryPage from './pages/customer/ServiceHistoryPage';
 import ProfilePage from './pages/profile/ProfilePage';
 import PartRequestsManagementPage from './pages/admin/customer-requests/PartRequestsManagementPage';
 import AppointmentsManagementPage from './pages/admin/customer-requests/AppointmentsManagementPage';
@@ -64,6 +66,8 @@ function App() {
             <Route path="/my-appointments" element={<AppointmentsPage />} />
             <Route path="/my-part-requests" element={<PartRequestsPage />} />
             <Route path="/my-reviews" element={<ServiceReviewsPage />} />
+            <Route path="/my-purchase-history" element={<PurchaseHistoryPage />} />
+            <Route path="/my-service-history" element={<ServiceHistoryPage />} />
 
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
