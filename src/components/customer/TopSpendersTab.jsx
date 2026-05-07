@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, FileDown } from 'lucide-react';
-import api from '../../../../api/axios';
-import { Badge, Spinner, EmptyState, Button } from '../../../../components/ui';
+import api from '../../api/axios';
+import { Badge, Spinner, EmptyState, Button } from '../ui';
 import MiniStat from './MiniStat';
 import InvoiceDetailsModal from './InvoiceDetailsModal';
 import { exportTopSpendersPDF } from './exportCustomerPDF';

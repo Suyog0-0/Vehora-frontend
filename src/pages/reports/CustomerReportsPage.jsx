@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Trophy, Users, AlertCircle } from 'lucide-react';
 import { PageHeader } from '../../components/ui';
-import ReportTab from './components/customer/ReportTab';
-import TopSpendersTab from './components/customer/TopSpendersTab';
-import RegularsTab from './components/customer/RegularsTab';
-import OverdueCreditsTab from './components/customer/OverdueCreditsTab';
+import ReportTab from '../../components/customer/ReportTab';
+import TopSpendersTab from '../../components/customer/TopSpendersTab';
+import RegularsTab from '../../components/customer/RegularsTab';
+import OverdueCreditsTab from '../../components/customer/OverdueCreditsTab';
 
 const CustomerReportsPage = () => {
   const [tab, setTab] = useState('top-spenders');

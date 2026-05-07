@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, ChevronDown, ChevronUp } from 'lucide-react';
-import api from '../../../../api/axios';
-import { Button, Spinner, EmptyState } from '../../../../components/ui';
+import api from '../../api/axios';
+import { Button, Spinner, EmptyState } from '../ui';
 
 const ONE_MONTH_AGO = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 

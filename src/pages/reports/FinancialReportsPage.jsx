@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { TrendingUp, TrendingDown, DollarSign, BarChart3, RefreshCw, FileDown } from 'lucide-react';
 import api from '../../api/axios';
 import { PageHeader, Spinner, EmptyState } from '../../components/ui';
-import StatCard from './components/financial/StatCard';
-import PeriodTab from './components/financial/PeriodTab';
-import PeriodFilter from './components/financial/PeriodFilter';
-import FinancialSummaryTable from './components/financial/FinancialSummaryTable';
-import exportFinancialPDF from './components/financial/exportFinancialPDF';
+import StatCard from '../../components/financial/StatCard';
+import PeriodTab from '../../components/financial/PeriodTab';
+import PeriodFilter from '../../components/financial/PeriodFilter';
+import FinancialSummaryTable from '../../components/financial/FinancialSummaryTable';
+import exportFinancialPDF from '../../components/financial/exportFinancialPDF';
 
 const fmt = (val) => `Rs. ${Number(val ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
