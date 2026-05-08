@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/auth/LoginPage';
+import CustomerSignupPage from './pages/auth/CustomerSignupPage';
 import DashboardPage from './pages/DashboardPage';
 import StaffPage from './pages/staff/StaffPage';
 import SalesInvoicesPage from './pages/salesinvoices/SalesInvoicesPage';
@@ -17,6 +18,7 @@ import AppointmentsPage from './pages/appointments/AppointmentsPage';
 import PartRequestsPage from './pages/partrequest/PartRequestsPage';
 import ServiceReviewsPage from './pages/reviews/ServiceReviewsPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import CustomerProfilePage from './pages/profile/CustomerProfilePage';   // NEW
 
 const queryClient = new QueryClient();
 
@@ -25,7 +27,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          {/* Public routes — no login needed */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<CustomerSignupPage />} />
+
           <Route
             path="/"
             element={
@@ -37,6 +42,7 @@ function App() {
               />
             }
           />
+
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
 
             {/* Staff / Admin pages */}
@@ -53,11 +59,13 @@ function App() {
 
             {/* Customer pages */}
             <Route path="/my-dashboard" element={<CustomerDashboardPage />} />
+            <Route path="/my-profile" element={<CustomerProfilePage />} />     {/* NEW */}
             <Route path="/my-appointments" element={<AppointmentsPage />} />
             <Route path="/my-part-requests" element={<PartRequestsPage />} />
             <Route path="/my-reviews" element={<ServiceReviewsPage />} />
 
           </Route>
+
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
