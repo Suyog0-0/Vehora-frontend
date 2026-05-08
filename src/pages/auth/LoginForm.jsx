@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,7 +29,6 @@ const LoginForm = () => {
       const { token, role, fullName, staffId } = res.data;
       login(token, { role, fullName, staffId });
 
-      // Redirect based on role
       if (role === 'Customer') {
         navigate('/my-dashboard');
       } else {
@@ -136,12 +135,18 @@ const LoginForm = () => {
 
       <div className="mt-8 pt-6 border-t border-slate-100 text-center">
         <p className="text-xs text-slate-400">
-          {loginType === 'customer'
-            ? 'Not registered? Contact your service center.'
-            : "Don't have an account? "
-          }
-          {loginType === 'staff' && (
-            <span className="text-indigo-600 font-semibold">Contact Administrator</span>
+          {loginType === 'customer' ? (
+            <>
+              New customer?{' '}
+              <Link to="/signup" className="text-indigo-600 font-semibold hover:underline">
+                Create an account
+              </Link>
+            </>
+          ) : (
+            <>
+              Don&apos;t have an account?{' '}
+              <span className="text-indigo-600 font-semibold">Contact Administrator</span>
+            </>
           )}
         </p>
       </div>

@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Calendar, Package, DollarSign, CheckCircle } from 'lucide-react';
 import api from '../../api/axios';
 import { PageHeader, Badge, Spinner } from '../../components/ui';
-import { CustomerHistoryChart } from './CustomerHistoryChart';
 
 const CustomerDashboardPage = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -182,12 +181,6 @@ const CustomerDashboardPage = () => {
             </div>
           </div>
 
-          {history && (
-            <CustomerHistoryChart
-              serviceHistory={history.serviceHistory}
-              purchaseHistory={history.purchaseHistory}
-            />
-          )}
         </div>
       )}
 
