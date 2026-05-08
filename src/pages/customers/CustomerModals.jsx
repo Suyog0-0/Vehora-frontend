@@ -143,48 +143,147 @@ const EditCustomerForm = ({ id, defaultValues, onSubmit, serverError }) => {
   );
 };
 
-// ─── Exported Modals ──────────────────────────────────────────────────────────
+// ─── View Customer Modal (invoice-style) ──────────────────────────────────────
 
 export const ViewCustomerModal = ({ customer, onClose }) => (
-  <Modal
-    title="Customer Details"
-    subtitle="Full profile and vehicle information"
-    onClose={onClose}
-    footer={<Button variant="secondary" onClick={onClose}>Close</Button>}
-  >
-    <div className="space-y-6 text-sm">
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '16px' }}>badge</span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Personal Info</h3>
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+
+      {/* Header */}
+      <div className="px-8 py-5 border-b border-slate-100 flex items-start justify-between">
+        <div>
+          <h2 className="text-3xl font-bold text-[#0b1c30]">{customer.fullName}</h2>
+          <p className="text-sm text-slate-400 mt-1">
+            Customer ID:{' '}
+            <span className="font-mono font-bold text-indigo-600">{customer.customerId}</span>
+          </p>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-          <dt className="text-slate-400">Customer ID</dt>
-          <dd className="font-mono font-bold text-indigo-600">{customer.customerId}</dd>
-          <dt className="text-slate-400">Name</dt><dd className="font-semibold text-[#0b1c30]">{customer.fullName}</dd>
-          <dt className="text-slate-400">Phone</dt><dd>{customer.phone}</dd>
-          <dt className="text-slate-400">Email</dt><dd>{customer.email}</dd>
-          <dt className="text-slate-400">Address</dt><dd>{customer.address}</dd>
-          <dt className="text-slate-400">Registered by</dt><dd>{customer.registeredBy}</dd>
-        </dl>
+        <button
+          onClick={onClose}
+          className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+        >
+          <span className="material-symbols-outlined">close</span>
+        </button>
       </div>
-      <div className="pt-4 border-t border-slate-100">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '16px' }}>directions_car</span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Vehicle Info</h3>
+
+      {/* Scrollable Body */}
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
+
+        {/* Personal Info Grid */}
+        <div className="grid grid-cols-3 gap-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Phone</p>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                <span className="material-symbols-outlined text-indigo-500">call</span>
+              </div>
+              <p className="font-bold text-[#0b1c30] text-sm">{customer.phone}</p>
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Email</p>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                <span className="material-symbols-outlined text-indigo-500">mail</span>
+              </div>
+              <p className="font-bold text-[#0b1c30] text-sm break-all">{customer.email}</p>
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Registered By</p>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <p className="font-semibold text-[#0b1c30] text-sm">{customer.registeredBy}</p>
+              <p className="text-xs text-slate-400">Staff Member</p>
+            </div>
+          </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-          <dt className="text-slate-400">Plate</dt><dd className="font-semibold text-[#0b1c30]">{customer.vehicleNumber}</dd>
-          <dt className="text-slate-400">Make / Model</dt><dd>{customer.vehicleMake} {customer.vehicleModel}</dd>
-          <dt className="text-slate-400">Year</dt><dd>{customer.vehicleYear}</dd>
-        </dl>
+
+        {/* Address */}
+        {customer.address && (
+          <div className="bg-slate-50 rounded-lg px-4 py-3">
+            <p className="text-xs text-slate-400 mb-1">Address</p>
+            <p className="text-sm text-slate-700 font-medium">{customer.address}</p>
+          </div>
+        )}
+
+        {/* Default badge */}
+        {customer.isDefault && (
+          <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-3 flex items-center gap-2">
+            <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '16px' }}>verified</span>
+            <p className="text-sm text-indigo-700 font-medium">This is a system default customer account.</p>
+          </div>
+        )}
+
+        {/* Vehicle Details Table */}
+        <div className="overflow-hidden rounded-xl border border-slate-100">
+          <div className="bg-slate-50 border-b border-slate-100 px-5 py-3 flex items-center gap-2">
+            <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '18px' }}>directions_car</span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Vehicle Information</h3>
+          </div>
+          <table className="w-full text-sm">
+            <tbody className="divide-y divide-slate-100">
+              <tr className="hover:bg-indigo-50/30 transition-colors">
+                <td className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400 w-40">Plate Number</td>
+                <td className="px-5 py-4 font-bold text-[#0b1c30]">{customer.vehicleNumber}</td>
+              </tr>
+              <tr className="hover:bg-indigo-50/30 transition-colors">
+                <td className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">Make</td>
+                <td className="px-5 py-4 font-semibold text-[#0b1c30]">{customer.vehicleMake}</td>
+              </tr>
+              <tr className="hover:bg-indigo-50/30 transition-colors">
+                <td className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">Model</td>
+                <td className="px-5 py-4 font-semibold text-[#0b1c30]">{customer.vehicleModel}</td>
+              </tr>
+              <tr className="hover:bg-indigo-50/30 transition-colors">
+                <td className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">Year</td>
+                <td className="px-5 py-4 font-semibold text-[#0b1c30]">{customer.vehicleYear}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Activity Panel */}
+        <div className="bg-[#0b1c30] rounded-xl p-6 text-white">
+          <p className="font-bold mb-4">Customer Activity</p>
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
+              <div>
+                <p className="text-sm font-medium">Customer Registered</p>
+                <p className="text-xs text-slate-400">
+                  {new Date(customer.createdAt).toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'long', year: 'numeric',
+                  })}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <div className="w-2 h-2 rounded-full bg-indigo-400 mt-1.5 shrink-0"></div>
+              <div>
+                <p className="text-sm font-medium">Registered By</p>
+                <p className="text-xs text-slate-400">{customer.registeredBy}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
+
+      {/* Footer */}
+      <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50">
+        <p className="text-xs text-slate-400 flex items-center gap-1">
+          <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>verified</span>
+          Powered by Vehora Logistics Pro
+        </p>
+        <Button variant="secondary" onClick={onClose}>Close</Button>
+      </div>
+
     </div>
-  </Modal>
+  </div>
 );
 
 
-
+// ─── Create / Edit Modals (unchanged) ─────────────────────────────────────────
 
 export const CreateCustomerModal = ({ onClose, onSubmit, isPending, serverError }) => (
   <Modal

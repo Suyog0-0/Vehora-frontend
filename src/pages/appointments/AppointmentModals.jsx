@@ -15,12 +15,36 @@ const labelClass = "block text-xs font-semibold text-slate-500 uppercase trackin
 
 export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
-    scheduledDate: '', serviceType: '', vehicleDetails: '', notes: ''
+    scheduledDate: '', scheduledTime: '09:00', serviceType: '', vehicleDetails: '', notes: ''
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ ...formData, scheduledDate: new Date(formData.scheduledDate).toISOString() });
+    try {
+      // Validate date and time
+      if (!formData.scheduledDate) {
+        throw new Error('Appointment date is required');
+      }
+      
+      // Combine date and time to create proper DateTime
+      const dateTimeString = `${formData.scheduledDate}T${formData.scheduledTime}:00`;
+      const scheduledDateTime = new Date(dateTimeString);
+      
+      // Validate the combined date
+      if (isNaN(scheduledDateTime.getTime())) {
+        throw new Error('Invalid date or time selected');
+      }
+      
+      if (scheduledDateTime <= new Date()) {
+        throw new Error('Appointment must be scheduled for a future date and time');
+      }
+      
+      onSubmit({ ...formData, scheduledDate: scheduledDateTime.toISOString() });
+    } catch (error) {
+      console.error('Form validation error:', error);
+      // Let the parent component handle the error
+      throw error;
+    }
   };
 
   const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
@@ -42,7 +66,7 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          {/* Date + Service Type side by side */}
+          {/* Date + Time side by side */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Appointment Date</label>
@@ -54,17 +78,28 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
               </div>
             </div>
             <div>
-              <label className={labelClass}>Service Type</label>
+              <label className={labelClass}>Appointment Time</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>home_repair_service</span>
-                <select value={formData.serviceType} required
-                  onChange={(e) => handleChange('serviceType', e.target.value)}
-                  className={selectClass}>
-                  <option value="">Select service type</option>
-                  {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 pointer-events-none" style={{ fontSize: '18px' }}>expand_more</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>schedule</span>
+                <input type="time" value={formData.scheduledTime} required
+                  onChange={(e) => handleChange('scheduledTime', e.target.value)}
+                  className={inputClass} min="08:00" max="17:00" />
               </div>
+            </div>
+          </div>
+
+          {/* Service Type */}
+          <div>
+            <label className={labelClass}>Service Type</label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>home_repair_service</span>
+              <select value={formData.serviceType} required
+                onChange={(e) => handleChange('serviceType', e.target.value)}
+                className={selectClass}>
+                <option value="">Select service type</option>
+                {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 pointer-events-none" style={{ fontSize: '18px' }}>expand_more</span>
             </div>
           </div>
 

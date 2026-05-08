@@ -32,7 +32,41 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
     rating: 4, title: '', reviewText: '', wouldRecommend: true, serviceType: ''
   });
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => {
+    try {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    } catch (error) {
+      console.error('Error updating form data:', error);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    // Validate form data
+    if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
+      alert('Please select a valid rating between 1 and 5 stars');
+      return;
+    }
+    
+    if (!formData.title || formData.title.trim().length === 0) {
+      alert('Review title is required');
+      return;
+    }
+    
+    if (!formData.reviewText || formData.reviewText.trim().length === 0) {
+      alert('Review details are required');
+      return;
+    }
+    
+    if (formData.reviewText.trim().length < 10) {
+      alert('Review details must be at least 10 characters long');
+      return;
+    }
+    
+    // Submit the form
+    onSubmit(formData);
+  };
 
   return (
     <Modal onClose={onClose} title="Write Service Review" subtitle="Vehora Core System">
@@ -45,7 +79,7 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
           </div>
         )}
 
-        <form onSubmit={(e) => { e.preventDefault(); onSubmit(formData); }} className="space-y-4" id="create-review-form">
+        <form onSubmit={handleSubmit} className="space-y-4" id="create-review-form">
 
           {/* Star Rating - centered like the HTML */}
           <div className="flex flex-col items-center justify-center py-2">
