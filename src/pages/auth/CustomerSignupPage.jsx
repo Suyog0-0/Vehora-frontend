@@ -5,41 +5,78 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import api from '../../api/axios';
 
-const schema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
-  email: z.string().email('Enter a valid email'),
-  password: z.string().min(6, 'Minimum 6 characters'),
-  confirmPassword: z.string(),
-  phone: z.string().min(7, 'Phone number is required'),
-  address: z.string().min(3, 'Address is required'),
-  vehicleNumber: z.string().min(2, 'Vehicle number is required'),
-  vehicleMake: z.string().min(2, 'Vehicle make is required'),
-  vehicleModel: z.string().min(2, 'Vehicle model is required'),
-  vehicleYear: z
-    .number({ invalid_type_error: 'Please select a year' })
-    .int()
-    .min(1990, 'Min year 1990')
-    .max(new Date().getFullYear() + 1, 'Invalid year'),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-});
+// ─── Schema ───────────────────────────────────────────────────────────────────
+const schema = z
+  .object({
+    fullName: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(2, 'Invalid full name')
+      .regex(/^[a-zA-Z\s]+$/, 'Invalid full name'),
 
-// ── Year Picker — native date input, extracts year from selected date ─────────
+    email: z
+      .string()
+      .min(1, 'Empty field found')
+      .email('Invalid email address')
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Invalid email address'),
+
+    password: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(6, 'Invalid password')
+      .max(32, 'Invalid password')
+      .regex(/[A-Z]/, 'Invalid password')
+      .regex(/[0-9]/, 'Invalid password'),
+
+    confirmPassword: z
+      .string()
+      .min(1, 'Empty field found'),
+
+    phone: z
+      .string()
+      .min(1, 'Empty field found')
+      .regex(/^\d+$/, 'Invalid phone number')
+      .min(7, 'Invalid phone number')
+      .max(10, 'Invalid phone number'),
+
+    address: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(3, 'Invalid address'),
+
+    vehicleNumber: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(2, 'Invalid vehicle number'),
+
+    vehicleMake: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(2, 'Invalid vehicle make'),
+
+    vehicleModel: z
+      .string()
+      .min(1, 'Empty field found')
+      .min(2, 'Invalid vehicle model'),
+
+    vehicleYear: z
+      .number({ invalid_type_error: 'Empty field found' })
+      .int()
+      .min(1990, 'Invalid vehicle year')
+      .max(new Date().getFullYear() + 1, 'Invalid vehicle year'),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Invalid confirm password',
+    path: ['confirmPassword'],
+  });
+
+// ─── Step 1 fields ────────────────────────────────────────────────────────────
+const STEP1_FIELDS = ['fullName', 'email', 'password', 'confirmPassword', 'phone', 'address'];
+
+// ─── Year Picker ──────────────────────────────────────────────────────────────
 const YearPicker = ({ value, onChange, error }) => {
   const currentYear = new Date().getFullYear();
-
-  // Convert stored year number → "YYYY-01-01" for the date input
-  const dateValue = value ? `${value}-01-01` : '';
-
-  const handleChange = (e) => {
-    const raw = e.target.value; // "YYYY-MM-DD"
-    if (!raw) { onChange(undefined); return; }
-    const year = parseInt(raw.split('-')[0], 10);
-    if (!isNaN(year) && year >= 1990 && year <= currentYear + 1) {
-      onChange(year);
-    }
-  };
+  const years = Array.from({ length: currentYear - 1990 + 2 }, (_, i) => currentYear + 1 - i);
 
   return (
     <div className="relative">
@@ -49,39 +86,56 @@ const YearPicker = ({ value, onChange, error }) => {
       >
         calendar_month
       </span>
-      <input
-        type="date"
-        value={dateValue}
-        onChange={handleChange}
-        min="1990-01-01"
-        max={`${currentYear + 1}-12-31`}
-        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border transition-all outline-none
+      <select
+        value={value ?? ''}
+        onChange={(e) => {
+          const val = e.target.value;
+          onChange(val ? parseInt(val, 10) : undefined);
+        }}
+        className={`w-full appearance-none bg-slate-50 rounded-lg py-2.5 pl-10 pr-8 text-sm border transition-all outline-none
           ${error
-            ? 'border-red-300 bg-red-50'
+            ? 'border-red-300 bg-red-50 focus:border-red-400 focus:ring-1 focus:ring-red-300'
             : 'border-transparent focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 hover:bg-slate-100'
           }
           ${!value ? 'text-slate-400' : 'text-[#0b1c30] font-semibold'}`}
-      />
+      >
+        <option value="">Select year…</option>
+        {years.map((y) => (
+          <option key={y} value={y}>{y}</option>
+        ))}
+      </select>
+      <span
+        className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+        style={{ fontSize: '16px' }}
+      >
+        expand_more
+      </span>
     </div>
   );
 };
 
-// ── Field & Input ─────────────────────────────────────────────────────────────
+// ─── Field wrapper ────────────────────────────────────────────────────────────
 const Field = ({ label, error, children }) => (
   <div>
     <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
       {label}
     </label>
     {children}
-    {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+    {error && (
+      <p className="mt-1 text-xs text-red-500 flex items-center gap-1">
+        <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>error</span>
+        {error}
+      </p>
+    )}
   </div>
 );
 
+// ─── Input field ──────────────────────────────────────────────────────────────
 const InputField = ({ icon, error, ...props }) => (
   <div className="relative">
     {icon && (
       <span
-        className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+        className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
         style={{ fontSize: '17px' }}
       >
         {icon}
@@ -89,14 +143,48 @@ const InputField = ({ icon, error, ...props }) => (
     )}
     <input
       {...props}
-      className={`w-full bg-slate-50 rounded-lg py-2.5 ${icon ? 'pl-10' : 'pl-4'} pr-4 text-sm border ${
-        error ? 'border-red-300 bg-red-50' : 'border-transparent'
-      } focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 outline-none transition-all`}
+      className={`w-full bg-slate-50 rounded-lg py-2.5 ${icon ? 'pl-10' : 'pl-4'} pr-4 text-sm border transition-all outline-none
+        ${error
+          ? 'border-red-300 bg-red-50 focus:border-red-400 focus:ring-1 focus:ring-red-300'
+          : 'border-transparent focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 hover:bg-slate-100'
+        }`}
     />
   </div>
 );
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// ─── Step indicator ───────────────────────────────────────────────────────────
+const StepIndicator = ({ step }) => (
+  <div className="flex items-center gap-2 mb-6">
+    {[
+      { num: 1, label: 'Personal Info' },
+      { num: 2, label: 'Vehicle Details' },
+    ].map((s, i, arr) => (
+      <div key={s.num} className="flex items-center gap-2 flex-1">
+        <div
+          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all flex-shrink-0 ${
+            step > s.num
+              ? 'bg-indigo-600 text-white'
+              : step === s.num
+              ? 'bg-indigo-600 text-white ring-4 ring-indigo-100'
+              : 'bg-slate-200 text-slate-400'
+          }`}
+        >
+          {step > s.num
+            ? <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>check</span>
+            : s.num}
+        </div>
+        <span className={`text-xs font-semibold whitespace-nowrap ${step >= s.num ? 'text-indigo-600' : 'text-slate-400'}`}>
+          {s.label}
+        </span>
+        {i < arr.length - 1 && (
+          <div className={`flex-1 h-0.5 rounded-full ${step > s.num ? 'bg-indigo-600' : 'bg-slate-200'}`} />
+        )}
+      </div>
+    ))}
+  </div>
+);
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 const CustomerSignupPage = () => {
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
@@ -111,11 +199,11 @@ const CustomerSignupPage = () => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { vehicleYear: undefined },
+    mode: 'onTouched',
   });
 
-  const nextStep = async () => {
-    const fields = ['fullName', 'email', 'password', 'confirmPassword', 'phone', 'address'];
-    const valid = await trigger(fields);
+  const handleNext = async () => {
+    const valid = await trigger(STEP1_FIELDS);
     if (valid) setStep(2);
   };
 
@@ -127,6 +215,7 @@ const CustomerSignupPage = () => {
       navigate('/login?registered=true');
     } catch (err) {
       setServerError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setStep(1);
     }
   };
 
@@ -143,26 +232,7 @@ const CustomerSignupPage = () => {
           <p className="text-sm text-slate-400 mt-1">Create your customer account</p>
         </div>
 
-        {/* Step indicator */}
-        <div className="flex items-center gap-3 mb-6">
-          {[1, 2].map((s) => (
-            <div key={s} className="flex items-center gap-2 flex-1">
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                  step >= s ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400'
-                }`}
-              >
-                {step > s
-                  ? <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>check</span>
-                  : s}
-              </div>
-              <span className={`text-xs font-medium ${step >= s ? 'text-indigo-600' : 'text-slate-400'}`}>
-                {s === 1 ? 'Personal Info' : 'Vehicle Details'}
-              </span>
-              {s < 2 && <div className={`flex-1 h-0.5 ${step > s ? 'bg-indigo-600' : 'bg-slate-200'}`} />}
-            </div>
-          ))}
-        </div>
+        <StepIndicator step={step} />
 
         <div className="bg-white rounded-xl p-8 border border-slate-100 shadow-[0_20px_30px_-10px_rgba(19,27,46,0.1)]">
 
@@ -173,9 +243,9 @@ const CustomerSignupPage = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
 
-            {/* ── Step 1: Personal Info ── */}
+            {/* ── Step 1: Personal Info ─────────────────────────────────── */}
             {step === 1 && (
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-5">
@@ -186,39 +256,90 @@ const CustomerSignupPage = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <Field label="Full Name" error={errors.fullName?.message}>
-                      <InputField {...register('fullName')} icon="person" placeholder="Ram Bahadur" error={errors.fullName} />
+                      <InputField
+                        {...register('fullName')}
+                        icon="person"
+                        placeholder="Ram Bahadur"
+                        error={errors.fullName}
+                      />
                     </Field>
                   </div>
+
                   <Field label="Email Address" error={errors.email?.message}>
-                    <InputField {...register('email')} type="email" icon="mail" placeholder="ram@example.com" error={errors.email} />
+                    <InputField
+                      {...register('email')}
+                      type="email"
+                      icon="mail"
+                      placeholder="ram@example.com"
+                      error={errors.email}
+                    />
                   </Field>
+
                   <Field label="Phone Number" error={errors.phone?.message}>
-                    <InputField {...register('phone')} icon="phone" placeholder="+977 98XXXXXXXX" error={errors.phone} />
+                    <InputField
+                      {...register('phone')}
+                      icon="phone"
+                      placeholder="98XXXXXXXX"
+                      error={errors.phone}
+                      inputMode="numeric"
+                      maxLength={10}
+                      onKeyDown={(e) => {
+                        const allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+                        if (!allowed.includes(e.key) && !/^\d$/.test(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
+                    />
                   </Field>
+
                   <Field label="Password" error={errors.password?.message}>
-                    <InputField {...register('password')} type="password" icon="lock" placeholder="Min 6 characters" error={errors.password} />
+                    <InputField
+                      {...register('password')}
+                      type="password"
+                      icon="lock"
+                      placeholder="Enter password"
+                      error={errors.password}
+                    />
+                    {!errors.password && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        6–32 characters · at least one uppercase letter · at least one number
+                      </p>
+                    )}
                   </Field>
+
                   <Field label="Confirm Password" error={errors.confirmPassword?.message}>
-                    <InputField {...register('confirmPassword')} type="password" icon="lock_reset" placeholder="Repeat password" error={errors.confirmPassword} />
+                    <InputField
+                      {...register('confirmPassword')}
+                      type="password"
+                      icon="lock_reset"
+                      placeholder="Repeat password"
+                      error={errors.confirmPassword}
+                    />
                   </Field>
+
                   <div className="col-span-2">
                     <Field label="Address" error={errors.address?.message}>
-                      <InputField {...register('address')} icon="location_on" placeholder="Kathmandu, Nepal" error={errors.address} />
+                      <InputField
+                        {...register('address')}
+                        icon="location_on"
+                        placeholder="Kathmandu, Nepal"
+                        error={errors.address}
+                      />
                     </Field>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={nextStep}
-                  className="w-full mt-2 bg-indigo-600 text-white py-3 rounded-lg text-sm font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-600/20"
+                  onClick={handleNext}
+                  className="w-full mt-2 bg-indigo-600 text-white py-3 rounded-lg text-sm font-bold hover:bg-indigo-700 active:bg-indigo-800 transition-all shadow-md shadow-indigo-600/20"
                 >
                   Continue to Vehicle Details →
                 </button>
               </div>
             )}
 
-            {/* ── Step 2: Vehicle Details ── */}
+            {/* ── Step 2: Vehicle Details ───────────────────────────────── */}
             {step === 2 && (
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-5">
@@ -229,14 +350,31 @@ const CustomerSignupPage = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <Field label="Vehicle Number Plate" error={errors.vehicleNumber?.message}>
-                      <InputField {...register('vehicleNumber')} icon="pin" placeholder="Ba 1 Cha 1234" error={errors.vehicleNumber} />
+                      <InputField
+                        {...register('vehicleNumber')}
+                        icon="pin"
+                        placeholder="Ba 1 Cha 1234"
+                        error={errors.vehicleNumber}
+                      />
                     </Field>
                   </div>
+
                   <Field label="Make (Brand)" error={errors.vehicleMake?.message}>
-                    <InputField {...register('vehicleMake')} icon="garage" placeholder="Toyota" error={errors.vehicleMake} />
+                    <InputField
+                      {...register('vehicleMake')}
+                      icon="garage"
+                      placeholder="Toyota"
+                      error={errors.vehicleMake}
+                    />
                   </Field>
+
                   <Field label="Model" error={errors.vehicleModel?.message}>
-                    <InputField {...register('vehicleModel')} icon="directions_car" placeholder="Hilux" error={errors.vehicleModel} />
+                    <InputField
+                      {...register('vehicleModel')}
+                      icon="directions_car"
+                      placeholder="Hilux"
+                      error={errors.vehicleModel}
+                    />
                   </Field>
 
                   <div className="col-span-2">
@@ -260,20 +398,21 @@ const CustomerSignupPage = () => {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="flex-1 bg-slate-100 text-slate-700 py-3 rounded-lg text-sm font-bold hover:bg-slate-200 transition-all"
+                    className="flex-1 bg-slate-100 text-slate-700 py-3 rounded-lg text-sm font-bold hover:bg-slate-200 active:bg-slate-300 transition-all"
                   >
                     ← Back
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-2 w-full bg-indigo-600 text-white py-3 rounded-lg text-sm font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-600/20 disabled:opacity-50"
+                    className="flex-[2] bg-indigo-600 text-white py-3 rounded-lg text-sm font-bold hover:bg-indigo-700 active:bg-indigo-800 transition-all shadow-md shadow-indigo-600/20 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? 'Creating account…' : 'Create Account'}
                   </button>
                 </div>
               </div>
             )}
+
           </form>
 
           <div className="mt-6 pt-5 border-t border-slate-100 text-center">
@@ -285,6 +424,7 @@ const CustomerSignupPage = () => {
             </p>
           </div>
         </div>
+
       </div>
     </div>
   );
