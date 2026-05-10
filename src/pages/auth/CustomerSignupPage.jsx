@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -25,129 +25,48 @@ const schema = z.object({
   path: ['confirmPassword'],
 });
 
-// ── Year Picker Calendar ──────────────────────────────────────────────────────
+// ── Year Picker — native date input, extracts year from selected date ─────────
 const YearPicker = ({ value, onChange, error }) => {
-  const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
-  const [decade, setDecade] = useState(() => Math.floor((value || currentYear) / 10) * 10);
-  const ref = useRef(null);
 
-  useEffect(() => {
-    const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  // Convert stored year number → "YYYY-01-01" for the date input
+  const dateValue = value ? `${value}-01-01` : '';
 
-  useEffect(() => {
-    if (value) setDecade(Math.floor(value / 10) * 10);
-  }, [value]);
-
-  const years = Array.from({ length: 12 }, (_, i) => decade + i);
+  const handleChange = (e) => {
+    const raw = e.target.value; // "YYYY-MM-DD"
+    if (!raw) { onChange(undefined); return; }
+    const year = parseInt(raw.split('-')[0], 10);
+    if (!isNaN(year) && year >= 1990 && year <= currentYear + 1) {
+      onChange(year);
+    }
+  };
 
   return (
-    <div ref={ref} className="relative">
-      {/* Trigger button */}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border text-left flex items-center justify-between transition-all outline-none ${
-          error
-            ? 'border-red-300 bg-red-50'
-            : open
-            ? 'border-indigo-500 bg-white ring-1 ring-indigo-500'
-            : 'border-transparent hover:bg-slate-100'
-        }`}
+    <div className="relative">
+      <span
+        className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+        style={{ fontSize: '17px', zIndex: 1 }}
       >
-        <span
-          className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-          style={{ fontSize: '17px' }}
-        >
-          calendar_month
-        </span>
-        <span className={value ? 'text-[#0b1c30] font-semibold' : 'text-slate-400'}>
-          {value || 'Select year'}
-        </span>
-        <span
-          className={`material-symbols-outlined text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-          style={{ fontSize: '16px' }}
-        >
-          expand_more
-        </span>
-      </button>
-
-      {/* Dropdown panel */}
-      {open && (
-        <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-white rounded-xl border border-slate-200 shadow-[0_16px_40px_-8px_rgba(19,27,46,0.18)] p-4 w-full min-w-[260px]">
-          {/* Decade navigation */}
-          <div className="flex items-center justify-between mb-3">
-            <button
-              type="button"
-              onClick={() => setDecade((d) => d - 10)}
-              disabled={decade <= 1980}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_left</span>
-            </button>
-
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {decade} – {decade + 11}
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setDecade((d) => d + 10)}
-              disabled={decade + 10 > currentYear + 1}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_right</span>
-            </button>
-          </div>
-
-          {/* Year grid */}
-          <div className="grid grid-cols-4 gap-1.5">
-            {years.map((y) => {
-              const disabled = y > currentYear + 1 || y < 1990;
-              const selected = y === value;
-              return (
-                <button
-                  key={y}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => { onChange(y); setOpen(false); }}
-                  className={`py-2 rounded-lg text-sm font-semibold transition-all ${
-                    selected
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                      : disabled
-                      ? 'text-slate-300 cursor-not-allowed'
-                      : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-600'
-                  }`}
-                >
-                  {y}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Quick-select current year */}
-          <div className="mt-3 pt-3 border-t border-slate-100 flex justify-center">
-            <button
-              type="button"
-              onClick={() => { onChange(currentYear); setOpen(false); }}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 transition-colors"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>today</span>
-              Current Year ({currentYear})
-            </button>
-          </div>
-        </div>
-      )}
+        calendar_month
+      </span>
+      <input
+        type="date"
+        value={dateValue}
+        onChange={handleChange}
+        min="1990-01-01"
+        max={`${currentYear + 1}-12-31`}
+        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border transition-all outline-none
+          ${error
+            ? 'border-red-300 bg-red-50'
+            : 'border-transparent focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 hover:bg-slate-100'
+          }
+          ${!value ? 'text-slate-400' : 'text-[#0b1c30] font-semibold'}`}
+      />
     </div>
   );
 };
 
-// ── Field & Input (unchanged from original) ───────────────────────────────────
+// ── Field & Input ─────────────────────────────────────────────────────────────
 const Field = ({ label, error, children }) => (
   <div>
     <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -320,7 +239,6 @@ const CustomerSignupPage = () => {
                     <InputField {...register('vehicleModel')} icon="directions_car" placeholder="Hilux" error={errors.vehicleModel} />
                   </Field>
 
-                  {/* ── Year Picker replaces plain number input ── */}
                   <div className="col-span-2">
                     <Field label="Vehicle Year" error={errors.vehicleYear?.message}>
                       <Controller
