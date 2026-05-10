@@ -20,6 +20,7 @@ const staffNavItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/parts',     label: 'Inventory', icon: 'inventory_2' },
   { to: '/customers', label: 'Customers', icon: 'groups' },
+  { to: '/sales-invoices', label: 'Sales Invoices',  icon: 'receipt'      },
 ];
 
 const adminNavItems = [
