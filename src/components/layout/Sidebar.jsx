@@ -71,13 +71,30 @@ const Sidebar = () => {
 
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:7000';
 
-  const { data: notificationCount } = useQuery({
+  const { data: notificationCount, error: notificationError } = useQuery({
     queryKey: ['lowStockCount'],
     queryFn: async () => {
       try {
         const response = await api.get('/notification/low-stock/count');
-        return response.data?.data || 0;
-      } catch {
+        const count = response.data?.data || 0;
+
+        // Show automatic toast notification when low stock items are detected
+        if (count > 0 && typeof window !== 'undefined' && window.showToast) {
+          // Only show toast on initial load or when count increases
+          const previousCount = window.previousLowStockCount || 0;
+          if (count > previousCount) {
+            window.showToast(
+              `${count} part${count > 1 ? 's' : ''} running low on stock (below 10 units)`,
+              'warning',
+              5000
+            );
+          }
+          window.previousLowStockCount = count;
+        }
+
+        return count;
+      } catch (error) {
+        console.error('Failed to fetch notification count:', error);
         return 0;
       }
     },
@@ -133,9 +150,19 @@ const Sidebar = () => {
           <h1 className="text-white font-bold">Vehora</h1>
 
           {isAdmin && (
-            <button onClick={() => setShowNotifications(!showNotifications)}>
-              🔔 {notificationCount > 0 && notificationCount}
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>notifications</span>
+                {notificationCount && notificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {notificationCount > 99 ? '99+' : notificationCount}
+                  </span>
+                )}
+              </button>
+            </div>
           )}
         </div>
 
