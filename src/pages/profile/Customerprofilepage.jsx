@@ -20,19 +20,11 @@ const InfoRow = ({ icon: Icon, label, value }) => (
   </div>
 );
 
-// ─── Year Picker (matches signup page — native date input) ────────────────────
+// ─── Year Picker (select dropdown) ───────────────────────────────────────────
 const YearPicker = ({ value, onChange, error }) => {
   const currentYear = new Date().getFullYear();
-  const dateValue = value ? `${value}-01-01` : '';
-
-  const handleChange = (e) => {
-    const raw = e.target.value;
-    if (!raw) { onChange(undefined); return; }
-    const year = parseInt(raw.split('-')[0], 10);
-    if (!isNaN(year) && year >= 1990 && year <= currentYear + 1) {
-      onChange(year);
-    }
-  };
+  const years = [];
+  for (let y = currentYear + 1; y >= 1990; y--) years.push(y);
 
   return (
     <div className="relative">
@@ -42,19 +34,24 @@ const YearPicker = ({ value, onChange, error }) => {
       >
         calendar_month
       </span>
-      <input
-        type="date"
-        value={dateValue}
-        onChange={handleChange}
-        min="1990-01-01"
-        max={`${currentYear + 1}-12-31`}
-        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border transition-all outline-none
+      <select
+        value={value ?? ''}
+        onChange={(e) => {
+          const val = e.target.value;
+          onChange(val ? parseInt(val, 10) : undefined);
+        }}
+        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border transition-all outline-none appearance-none
           ${error
             ? 'border-red-300 bg-red-50'
             : 'border-transparent focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 hover:bg-slate-100'
           }
           ${!value ? 'text-slate-400' : 'text-[#0b1c30] font-semibold'}`}
-      />
+      >
+        <option value="">Select year</option>
+        {years.map((y) => (
+          <option key={y} value={y}>{y}</option>
+        ))}
+      </select>
     </div>
   );
 };
@@ -63,7 +60,9 @@ const YearPicker = ({ value, onChange, error }) => {
 const schema = z.object({
   fullName:        z.string().min(2, 'Full name is required'),
   email:           z.string().email('Enter a valid email'),
-  phone:           z.string().min(7, 'Phone number is required'),
+  phone:           z.string()
+                    .min(7, 'Phone number is required')
+                    .regex(/^\+?[0-9\s\-]+$/, 'Phone must contain numbers only'),
   address:         z.string().min(3, 'Address is required'),
   vehicleNumber:   z.string().min(2, 'Vehicle number is required'),
   vehicleMake:     z.string().min(2, 'Vehicle make is required'),
@@ -89,10 +88,10 @@ const schema = z.object({
   path: ['confirmPassword'],
 });
 
-// ─── Edit Form ────────────────────────────────────────────────────────────────
-const EditForm = ({ profile, onCancel, onSuccess }) => {
-  const [serverError, setServerError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+// ─── Edit Profile Modal ───────────────────────────────────────────────────────
+const EditProfileModal = ({ profile, onClose, onSuccess }) => {
+  const [serverError,   setServerError]   = useState('');
+  const [showPassword,  setShowPassword]  = useState(false);
 
   const { register, handleSubmit, control, reset, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
@@ -113,14 +112,12 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
 
   const mutation = useMutation({
     mutationFn: (data) => api.put('/profile/customer', data),
-    onSuccess: () => onSuccess(),
+    onSuccess: () => { onSuccess(); onClose(); },
     onError: (e) => setServerError(e.response?.data?.message || 'Update failed.'),
   });
 
   const onSubmit = (data) => {
     setServerError('');
-
-    // Build payload — only include password fields if changing password
     const payload = {
       fullName:      data.fullName,
       email:         data.email,
@@ -131,126 +128,160 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
       vehicleModel:  data.vehicleModel,
       vehicleYear:   data.vehicleYear,
     };
-
     if (data.newPassword) {
       payload.currentPassword = data.currentPassword;
       payload.newPassword     = data.newPassword;
     }
-
     mutation.mutate(payload);
   };
 
-  const handleCancel = () => {
+  const handleClose = () => {
     reset();
     setServerError('');
-    onCancel();
+    setShowPassword(false);
+    onClose();
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      {serverError && <ErrorMsg message={serverError} />}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
-      {/* Personal Info */}
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Full Name" error={errors.fullName?.message}>
-          <Input {...register('fullName')} placeholder="Full Name" />
-        </Field>
-        <Field label="Phone" error={errors.phone?.message}>
-          <Input {...register('phone')} placeholder="Phone" />
-        </Field>
-        <div className="col-span-2">
-          <Field label="Email" error={errors.email?.message}>
-            <Input {...register('email')} type="email" placeholder="Email" />
-          </Field>
+        {/* Modal Header */}
+        <div className="flex items-center justify-between p-6 border-b border-slate-100">
+          <h2 className="text-base font-bold text-[#0b1c30] flex items-center gap-2">
+            <Pencil size={15} className="text-indigo-500" /> Edit Profile
+          </h2>
+          <button
+            onClick={handleClose}
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            <X size={16} className="text-slate-500" />
+          </button>
         </div>
-        <div className="col-span-2">
-          <Field label="Address" error={errors.address?.message}>
-            <Input {...register('address')} placeholder="Address" />
-          </Field>
-        </div>
-      </div>
 
-      {/* Vehicle Details */}
-      <div className="pt-4 border-t border-slate-100">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-          <Car size={14} className="text-slate-400" /> Vehicle Details
-        </p>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <Field label="Vehicle Number Plate" error={errors.vehicleNumber?.message}>
-              <Input {...register('vehicleNumber')} placeholder="Ba 1 Cha 1234" />
-            </Field>
-          </div>
-          <Field label="Make (Brand)" error={errors.vehicleMake?.message}>
-            <Input {...register('vehicleMake')} placeholder="Toyota" />
-          </Field>
-          <Field label="Model" error={errors.vehicleModel?.message}>
-            <Input {...register('vehicleModel')} placeholder="Hilux" />
-          </Field>
-          <div className="col-span-2">
-            <Field label="Vehicle Year" error={errors.vehicleYear?.message}>
-              <Controller
-                name="vehicleYear"
-                control={control}
-                render={({ field }) => (
-                  <YearPicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    error={errors.vehicleYear}
-                  />
-                )}
-              />
-            </Field>
-          </div>
-        </div>
-      </div>
+        {/* Modal Body */}
+        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
+          {serverError && <ErrorMsg message={serverError} />}
 
-      {/* Password Change */}
-      <div className="pt-4 border-t border-slate-100">
-        <button
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-          className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>lock</span>
-          {showPassword ? 'Cancel Password Change' : 'Change Password'}
-        </button>
-
-        {showPassword && (
-          <div className="grid grid-cols-2 gap-4 mt-4">
-            <div className="col-span-2">
-              <Field label="Current Password" error={errors.currentPassword?.message}>
-                <Input {...register('currentPassword')} type="password" placeholder="Enter current password" />
+          {/* Personal Info */}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
+              <User size={12} /> Personal Information
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Full Name" error={errors.fullName?.message}>
+                <Input {...register('fullName')} placeholder="Full Name" />
               </Field>
+              <Field label="Phone" error={errors.phone?.message}>
+                <Input
+                  {...register('phone')}
+                  placeholder="+977 98XXXXXXXX"
+                  inputMode="tel"
+                  onKeyDown={(e) => {
+                    const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','Home','End'];
+                    if (allowed.includes(e.key)) return;
+                    if (e.ctrlKey || e.metaKey) return;
+                    if (!/[\d\+\-\s]/.test(e.key)) e.preventDefault();
+                  }}
+                />
+              </Field>
+              <div className="col-span-2">
+                <Field label="Email" error={errors.email?.message}>
+                  <Input {...register('email')} type="email" placeholder="Email" />
+                </Field>
+              </div>
+              <div className="col-span-2">
+                <Field label="Address" error={errors.address?.message}>
+                  <Input {...register('address')} placeholder="Address" />
+                </Field>
+              </div>
             </div>
-            <Field label="New Password" error={errors.newPassword?.message}>
-              <Input {...register('newPassword')} type="password" placeholder="Min 6 characters" />
-            </Field>
-            <Field label="Confirm New Password" error={errors.confirmPassword?.message}>
-              <Input {...register('confirmPassword')} type="password" placeholder="Repeat new password" />
-            </Field>
           </div>
-        )}
-      </div>
 
-      <div className="flex justify-end gap-3 pt-2">
-        <Button variant="secondary" type="button" onClick={handleCancel}>
-          <X size={15} /> Cancel
-        </Button>
-        <Button type="submit" disabled={mutation.isPending}>
-          <Check size={15} /> {mutation.isPending ? 'Saving...' : 'Save Changes'}
-        </Button>
+          {/* Vehicle Details */}
+          <div className="pt-4 border-t border-slate-100">
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
+              <Car size={12} /> Vehicle Details
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <Field label="Vehicle Number Plate" error={errors.vehicleNumber?.message}>
+                  <Input {...register('vehicleNumber')} placeholder="Ba 1 Cha 1234" />
+                </Field>
+              </div>
+              <Field label="Make (Brand)" error={errors.vehicleMake?.message}>
+                <Input {...register('vehicleMake')} placeholder="Toyota" />
+              </Field>
+              <Field label="Model" error={errors.vehicleModel?.message}>
+                <Input {...register('vehicleModel')} placeholder="Hilux" />
+              </Field>
+              <div className="col-span-2">
+                <Field label="Vehicle Year" error={errors.vehicleYear?.message}>
+                  <Controller
+                    name="vehicleYear"
+                    control={control}
+                    render={({ field }) => (
+                      <YearPicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        error={errors.vehicleYear}
+                      />
+                    )}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+
+          {/* Password Change */}
+          <div className="pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>lock</span>
+              {showPassword ? 'Cancel Password Change' : 'Change Password'}
+            </button>
+
+            {showPassword && (
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div className="col-span-2">
+                  <Field label="Current Password" error={errors.currentPassword?.message}>
+                    <Input {...register('currentPassword')} type="password" placeholder="Enter current password" />
+                  </Field>
+                </div>
+                <Field label="New Password" error={errors.newPassword?.message}>
+                  <Input {...register('newPassword')} type="password" placeholder="Min 6 characters" />
+                </Field>
+                <Field label="Confirm New Password" error={errors.confirmPassword?.message}>
+                  <Input {...register('confirmPassword')} type="password" placeholder="Repeat new password" />
+                </Field>
+              </div>
+            )}
+          </div>
+
+          {/* Modal Footer */}
+          <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
+            <Button variant="secondary" type="button" onClick={handleClose}>
+              <X size={15} /> Cancel
+            </Button>
+            <Button type="submit" disabled={mutation.isPending}>
+              <Check size={15} /> {mutation.isPending ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 };
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const CustomerProfilePage = () => {
-  const [editing,   setEditing]   = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadErr, setUploadErr] = useState('');
-  const [imgTs,     setImgTs]     = useState(Date.now());
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [uploading,     setUploading]     = useState(false);
+  const [uploadErr,     setUploadErr]     = useState('');
+  const [imgTs,         setImgTs]         = useState(Date.now());
   const fileRef = useRef(null);
   const qc      = useQueryClient();
 
@@ -263,16 +294,13 @@ const CustomerProfilePage = () => {
 
   const handleSuccess = () => {
     qc.invalidateQueries(['customerProfile']);
-    setEditing(false);
   };
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     setUploadErr('');
     setUploading(true);
-
     try {
       const fd = new FormData();
       fd.append('profilePicture', file);
@@ -321,8 +349,6 @@ const CustomerProfilePage = () => {
                     </span>
                 }
               </div>
-
-              {/* Camera button */}
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -335,7 +361,6 @@ const CustomerProfilePage = () => {
                   : <Camera size={13} className="text-white" />
                 }
               </button>
-
               <input
                 ref={fileRef}
                 type="file"
@@ -364,50 +389,45 @@ const CustomerProfilePage = () => {
 
         <div className="h-px bg-slate-100 mx-8" />
 
+        {/* Account Details — always visible */}
         <div className="px-8 py-6">
-          {editing ? (
-            <>
-              <h3 className="text-sm font-bold text-[#0b1c30] mb-4 flex items-center gap-2">
-                <Pencil size={15} className="text-indigo-500" /> Edit Profile
-              </h3>
-              <EditForm
-                profile={profile}
-                onCancel={() => setEditing(false)}
-                onSuccess={handleSuccess}
-              />
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-bold text-[#0b1c30]">Account Details</h3>
-                <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
-                  <Pencil size={13} /> Edit
-                </Button>
-              </div>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-bold text-[#0b1c30]">Account Details</h3>
+            <Button size="sm" variant="secondary" onClick={() => setShowEditModal(true)}>
+              <Pencil size={13} /> Edit
+            </Button>
+          </div>
 
-              <InfoRow icon={User}     label="Full Name"     value={profile?.fullName} />
-              <InfoRow icon={Mail}     label="Email Address" value={profile?.email} />
-              <InfoRow icon={Phone}    label="Phone Number"  value={profile?.phone} />
-              <InfoRow icon={MapPin}   label="Address"       value={profile?.address} />
-              <InfoRow
-                icon={Calendar}
-                label="Member Since"
-                value={new Date(profile?.createdAt).toLocaleDateString('en-IN', {
-                  year: 'numeric', month: 'long', day: 'numeric',
-                })}
-              />
+          <InfoRow icon={User}   label="Full Name"     value={profile?.fullName} />
+          <InfoRow icon={Mail}   label="Email Address" value={profile?.email} />
+          <InfoRow icon={Phone}  label="Phone Number"  value={profile?.phone} />
+          <InfoRow icon={MapPin} label="Address"       value={profile?.address} />
+          <InfoRow
+            icon={Calendar}
+            label="Member Since"
+            value={new Date(profile?.createdAt).toLocaleDateString('en-IN', {
+              year: 'numeric', month: 'long', day: 'numeric',
+            })}
+          />
 
-              <div className="mt-6 pt-5 border-t border-slate-100">
-                <h3 className="text-sm font-bold text-[#0b1c30] mb-2">Vehicle Details</h3>
-                <InfoRow icon={Hash}     label="Number Plate" value={profile?.vehicleNumber} />
-                <InfoRow icon={Car}      label="Make (Brand)" value={profile?.vehicleMake} />
-                <InfoRow icon={Car}      label="Model"        value={profile?.vehicleModel} />
-                <InfoRow icon={Calendar} label="Year"         value={profile?.vehicleYear?.toString()} />
-              </div>
-            </>
-          )}
+          <div className="mt-6 pt-5 border-t border-slate-100">
+            <h3 className="text-sm font-bold text-[#0b1c30] mb-2">Vehicle Details</h3>
+            <InfoRow icon={Hash}     label="Number Plate" value={profile?.vehicleNumber} />
+            <InfoRow icon={Car}      label="Make (Brand)" value={profile?.vehicleMake} />
+            <InfoRow icon={Car}      label="Model"        value={profile?.vehicleModel} />
+            <InfoRow icon={Calendar} label="Year"         value={profile?.vehicleYear?.toString()} />
+          </div>
         </div>
       </div>
+
+      {/* Edit Modal */}
+      {showEditModal && (
+        <EditProfileModal
+          profile={profile}
+          onClose={() => setShowEditModal(false)}
+          onSuccess={handleSuccess}
+        />
+      )}
     </div>
   );
 };
