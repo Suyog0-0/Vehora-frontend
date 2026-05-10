@@ -376,49 +376,35 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
 
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 const CustomersPage = () => {
-  const [showCreate, setShowCreate] = useState(false);
-  const [editTarget, setEditTarget]   = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [showCreate,    setShowCreate]    = useState(false);
+  const [editTarget,    setEditTarget]    = useState(null);
+  const [deleteTarget,  setDeleteTarget]  = useState(null);
 
-  const [searchName,    setSearchName]    = useState('');
-  const [searchPhone,   setSearchPhone]   = useState('');
-  const [searchVehicle, setSearchVehicle] = useState('');
-  const [searching, setSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState(null);
+  // Single unified search query
+  const [searchQuery,   setSearchQuery]   = useState('');
 
   const { data: customers = [], isLoading } = useQuery({
     queryKey: ['customers'],
     queryFn: () => api.get('/customers').then((r) => r.data),
   });
 
-  const handleSearch = async () => {
-    if (!searchName && !searchPhone && !searchVehicle) {
-      setSearchResults(null);
-      return;
-    }
-    setSearching(true);
-    try {
-      const params = new URLSearchParams();
-      if (searchName)    params.append('name', searchName);
-      if (searchPhone)   params.append('phone', searchPhone);
-      if (searchVehicle) params.append('vehicleNumber', searchVehicle);
-      const res = await api.get(`/customers/search?${params}`);
-      setSearchResults(res.data);
-    } catch {
-      setSearchResults([]);
-    } finally {
-      setSearching(false);
-    }
-  };
+  // Client-side filter: matches name, phone, email, or vehicle number/make/model
+  const displayed = searchQuery.trim()
+    ? customers.filter((c) => {
+        const q = searchQuery.trim().toLowerCase();
+        return (
+          c.fullName?.toLowerCase().includes(q)       ||
+          c.phone?.toLowerCase().includes(q)          ||
+          c.email?.toLowerCase().includes(q)          ||
+          c.vehicleNumber?.toLowerCase().includes(q)  ||
+          c.vehicleMake?.toLowerCase().includes(q)    ||
+          c.vehicleModel?.toLowerCase().includes(q)   ||
+          c.customerId?.toLowerCase().includes(q)
+        );
+      })
+    : customers;
 
-  const clearSearch = () => {
-    setSearchName('');
-    setSearchPhone('');
-    setSearchVehicle('');
-    setSearchResults(null);
-  };
-
-  const displayed = searchResults ?? customers;
+  const clearSearch = () => setSearchQuery('');
 
   if (isLoading) return <Spinner />;
 
@@ -434,57 +420,22 @@ const CustomersPage = () => {
         }
       />
 
-      {/* Search bar */}
-      <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_12px_rgba(19,27,46,0.05)] p-4 mb-5 flex flex-wrap gap-3 items-end">
-        <div className="flex-1 min-w-36">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Name</p>
-          <div className="relative">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchName}
-              onChange={(e) => setSearchName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Search name…"
-              className="w-full pl-8 pr-3 py-2 text-sm rounded-lg bg-slate-50 border border-transparent focus:border-indigo-400 focus:bg-white outline-none transition-all"
-            />
-          </div>
+      {/* Single search bar */}
+      <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_12px_rgba(19,27,46,0.05)] p-4 mb-5 flex gap-3 items-center">
+        <div className="relative flex-1">
+          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name, phone, email, or vehicle number…"
+            className="w-full pl-8 pr-3 py-2 text-sm rounded-lg bg-slate-50 border border-transparent focus:border-indigo-400 focus:bg-white outline-none transition-all"
+          />
         </div>
-        <div className="flex-1 min-w-36">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Phone</p>
-          <div className="relative">
-            <Phone size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchPhone}
-              onChange={(e) => setSearchPhone(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Search phone…"
-              className="w-full pl-8 pr-3 py-2 text-sm rounded-lg bg-slate-50 border border-transparent focus:border-indigo-400 focus:bg-white outline-none transition-all"
-            />
-          </div>
-        </div>
-        <div className="flex-1 min-w-36">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Vehicle No.</p>
-          <div className="relative">
-            <Car size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchVehicle}
-              onChange={(e) => setSearchVehicle(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Search plate…"
-              className="w-full pl-8 pr-3 py-2 text-sm rounded-lg bg-slate-50 border border-transparent focus:border-indigo-400 focus:bg-white outline-none transition-all"
-            />
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={handleSearch} disabled={searching}>
-            <Search size={14} /> {searching ? 'Searching…' : 'Search'}
+        {searchQuery && (
+          <Button variant="secondary" onClick={clearSearch}>
+            <X size={14} /> Clear
           </Button>
-          {searchResults !== null && (
-            <Button variant="secondary" onClick={clearSearch}>
-              <X size={14} /> Clear
-            </Button>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Table */}
@@ -493,7 +444,7 @@ const CustomersPage = () => {
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
             <User size={32} className="mb-3 opacity-30" />
             <p className="text-sm font-medium">
-              {searchResults !== null ? 'No customers match your search' : 'No customers yet'}
+              {searchQuery ? 'No customers match your search' : 'No customers yet'}
             </p>
           </div>
         ) : (
@@ -525,8 +476,9 @@ const CustomersPage = () => {
         {displayed.length > 0 && (
           <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/40">
             <p className="text-xs text-slate-400">
-              Showing <span className="font-semibold text-slate-600">{displayed.length}</span> customer{displayed.length !== 1 ? 's' : ''}
-              {searchResults !== null && ` matching your search`}
+              Showing <span className="font-semibold text-slate-600">{displayed.length}</span> of{' '}
+              <span className="font-semibold text-slate-600">{customers.length}</span> customer{customers.length !== 1 ? 's' : ''}
+              {searchQuery && ` matching "${searchQuery}"`}
             </p>
           </div>
         )}
