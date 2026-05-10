@@ -9,248 +9,352 @@ const fmtDate = (d) =>
   new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const statusMeta = {
-  Pending:            { color: '#d97706', bg: '#fef3c7' },
-  Approved:           { color: '#059669', bg: '#d1fae5' },
-  Rejected:           { color: '#dc2626', bg: '#fee2e2' },
-  Completed:          { color: '#6366f1', bg: '#ede9fe' },
-  Cancelled:          { color: '#6b7280', bg: '#f3f4f6' },
-  Ordered:            { color: '#7c3aed', bg: '#ede9fe' },
-  Available:          { color: '#059669', bg: '#d1fae5' },
-  Scheduled:          { color: '#2563eb', bg: '#dbeafe' },
-  Confirmed:          { color: '#059669', bg: '#d1fae5' },
-  'In Progress':      { color: '#d97706', bg: '#fef3c7' },
-  'Pending Approval': { color: '#d97706', bg: '#fef3c7' },
-  Paid:               { color: '#059669', bg: '#d1fae5' },
-  Unpaid:             { color: '#dc2626', bg: '#fee2e2' },
+  Pending:            { color: '#92400e', bg: '#fef3c7' },
+  Approved:           { color: '#065f46', bg: '#d1fae5' },
+  Rejected:           { color: '#991b1b', bg: '#fee2e2' },
+  Completed:          { color: '#3730a3', bg: '#e0e7ff' },
+  Cancelled:          { color: '#374151', bg: '#f3f4f6' },
+  Ordered:            { color: '#5b21b6', bg: '#ede9fe' },
+  Available:          { color: '#065f46', bg: '#d1fae5' },
+  Scheduled:          { color: '#1e40af', bg: '#dbeafe' },
+  Confirmed:          { color: '#065f46', bg: '#d1fae5' },
+  'In Progress':      { color: '#92400e', bg: '#fef3c7' },
+  'Pending Approval': { color: '#92400e', bg: '#fef3c7' },
+  Paid:               { color: '#065f46', bg: '#d1fae5' },
+  Unpaid:             { color: '#991b1b', bg: '#fee2e2' },
 };
 
 const StatusBadge = ({ status }) => {
-  const m = statusMeta[status] || { color: '#6b7280', bg: '#f3f4f6' };
+  const m = statusMeta[status] || { color: '#374151', bg: '#f3f4f6' };
   return (
     <span style={{
-      background: m.bg, color: m.color,
-      fontSize: 11, fontWeight: 700, letterSpacing: '0.04em',
-      padding: '3px 10px', borderRadius: 99, textTransform: 'uppercase',
+      background: m.bg,
+      color: m.color,
+      fontSize: 10,
+      fontWeight: 700,
+      letterSpacing: '0.06em',
+      padding: '3px 9px',
+      borderRadius: 4,
+      textTransform: 'uppercase',
       whiteSpace: 'nowrap',
+      display: 'inline-block',
     }}>
       {status}
     </span>
   );
 };
 
-// ─── Card ─────────────────────────────────────────────────────────────────────
-const Card = ({ children, style = {} }) => (
-  <div style={{
-    background: '#fff', borderRadius: 16,
-    border: '1px solid #f1f5f9',
-    boxShadow: '0 2px 16px rgba(99,102,241,0.06)',
-    padding: '20px 22px', ...style,
-  }}>
-    {children}
-  </div>
+// ─── Icons ────────────────────────────────────────────────────────────────────
+const CalendarIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}>
+    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  </svg>
 );
 
-// ─── Section Header ───────────────────────────────────────────────────────────
-const SectionHeader = ({ emoji, title, count }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-    <div style={{
-      width: 36, height: 36, borderRadius: 10,
-      background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: 18, flexShrink: 0,
-    }}>
-      {emoji}
-    </div>
-    <p style={{ margin: 0, flex: 1, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-      {title}
-    </p>
-    {count !== undefined && (
-      <span style={{
-        background: '#ede9fe', color: '#6366f1',
-        fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 99,
-      }}>
-        {count}
-      </span>
-    )}
-  </div>
+const BoxIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}>
+    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+  </svg>
 );
 
-// ─── Empty ────────────────────────────────────────────────────────────────────
-const Empty = ({ text }) => (
-  <div style={{
-    display: 'flex', flexDirection: 'column', alignItems: 'center',
-    padding: '28px 0', gap: 8,
-  }}>
-    <div style={{ fontSize: 28, opacity: 0.2 }}>◯</div>
-    <p style={{ margin: 0, fontSize: 13, color: '#94a3b8' }}>{text}</p>
-  </div>
+const StarIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}>
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </svg>
 );
 
-// ─── Generic Row ──────────────────────────────────────────────────────────────
-const Row = ({ iconBg, icon, title, sub, right, last }) => (
-  <div style={{
-    display: 'flex', alignItems: 'center', gap: 14,
-    padding: '12px 0',
-    borderBottom: last ? 'none' : '1px solid #f8fafc',
-  }}>
-    <div style={{
-      width: 38, height: 38, borderRadius: 10,
-      background: iconBg, flexShrink: 0,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17,
-    }}>
-      {icon}
-    </div>
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <p style={{
-        margin: 0, fontSize: 13, fontWeight: 600, color: '#1e293b',
-        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-      }}>
-        {title}
-      </p>
-      {sub && <p style={{ margin: 0, fontSize: 12, color: '#94a3b8', marginTop: 2 }}>{sub}</p>}
-    </div>
-    <div style={{ flexShrink: 0 }}>{right}</div>
-  </div>
+const CarIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}>
+    <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/>
+    <circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+  </svg>
 );
 
-// ─── Profile Avatar ───────────────────────────────────────────────────────────
-const ProfileAvatar = ({ profile, size = 60 }) => {
-  const initial = profile?.fullName?.charAt(0).toUpperCase() ?? '?';
-  const rawUrl  = profile?.profilePictureUrl ?? null;
-  const avatarUrl = rawUrl
-    ? rawUrl.startsWith('http') ? rawUrl : `${API_BASE}${rawUrl}`
-    : null;
+const WrenchIcon = ({ size = 13, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={2.2}>
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </svg>
+);
 
-  return (
-    <div style={{
-      width: size, height: size,
-      borderRadius: size * 0.27,
-      background: 'rgba(255,255,255,0.2)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.43, fontWeight: 800, color: '#fff',
-      flexShrink: 0,
-      border: '2px solid rgba(255,255,255,0.35)',
-      overflow: 'hidden',
-    }}>
-      {avatarUrl ? (
-        <img
-          src={avatarUrl}
-          alt={profile?.fullName ?? 'Profile'}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          onError={(e) => { e.target.style.display = 'none'; }}
-        />
-      ) : (
-        initial
-      )}
-    </div>
-  );
-};
-
-// ─── Appointments ─────────────────────────────────────────────────────────────
-const AppointmentsSection = ({ data, isLoading }) => {
-  const items = (data ?? []).slice(0, 4);
-  return (
-    <Card>
-      <SectionHeader emoji="📅" title="Upcoming Appointments" count={data?.length ?? 0} />
-      {isLoading ? <Spinner /> : items.length === 0 ? <Empty text="No appointments yet" /> : (
-        items.map((a, i) => (
-          <Row
-            key={a.id ?? i}
-            iconBg="#eff6ff" icon="🗓️"
-            title={a.serviceType || 'Appointment'}
-            sub={`${fmtDate(a.scheduledDate)}${a.vehicleDetails ? ` · ${a.vehicleDetails}` : ''}`}
-            right={<StatusBadge status={a.status || 'Scheduled'} />}
-            last={i === items.length - 1}
-          />
-        ))
-      )}
-    </Card>
-  );
-};
-
-// ─── Part Requests ────────────────────────────────────────────────────────────
-const PartRequestsSection = ({ data, isLoading }) => {
-  const items = (data ?? []).slice(0, 4);
-  return (
-    <Card>
-      <SectionHeader emoji="📦" title="Part Requests" count={data?.length ?? 0} />
-      {isLoading ? <Spinner /> : items.length === 0 ? <Empty text="No part requests yet" /> : (
-        items.map((p, i) => (
-          <Row
-            key={p.id ?? i}
-            iconBg="#f0fdf4" icon="🔩"
-            title={p.partName || 'Part Request'}
-            sub={`${fmtDate(p.createdAt)}${p.quantityRequested ? ` · Qty: ${p.quantityRequested}` : ''}${p.category ? ` · ${p.category}` : ''}`}
-            right={<StatusBadge status={p.status || 'Pending'} />}
-            last={i === items.length - 1}
-          />
-        ))
-      )}
-    </Card>
-  );
-};
+const GearIcon = ({ size = 13, color = 'currentColor' }) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={2.2}>
+    <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+  </svg>
+);
 
 // ─── Welcome Banner ───────────────────────────────────────────────────────────
 const WelcomeBanner = ({ profile }) => {
-  const hour = new Date().getHours();
+  const hour     = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div style={{
-      borderRadius: 20,
-      background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #a78bfa 100%)',
-      padding: '28px 32px',
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      marginBottom: 24, position: 'relative', overflow: 'hidden',
-    }}>
-      <div style={{ position: 'absolute', right: -30, top: -30, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-      <div style={{ position: 'absolute', right: 60, bottom: -40, width: 100, height: 100, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
-
-      <div style={{ position: 'relative' }}>
-        <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>
+    <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(19,27,46,0.06)] p-6 mb-6 flex items-center justify-between">
+      <div>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
           {greeting} 👋
         </p>
-        <h1 style={{ margin: '4px 0 6px', fontSize: 26, fontWeight: 800, color: '#fff', letterSpacing: '-0.5px' }}>
+        <h1 className="text-2xl font-black text-[#0b1c30] tracking-tight mb-1">
           {profile?.fullName ?? '—'}
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+        <p className="text-sm text-slate-400 font-medium">
           {profile?.vehicleMake} {profile?.vehicleModel}
-          {profile?.vehicleNumber && ` · ${profile.vehicleNumber}`}
+          {profile?.vehicleNumber && (
+            <span className="ml-2 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-500 text-xs font-bold">
+              {profile.vehicleNumber}
+            </span>
+          )}
         </p>
       </div>
 
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <ProfileAvatar profile={profile} size={64} />
+      <div className="w-16 h-16 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg overflow-hidden border-2 border-slate-100 flex-shrink-0">
+        {profile?.profilePictureUrl ? (
+          <img
+            src={profile.profilePictureUrl.startsWith('http')
+              ? profile.profilePictureUrl
+              : `${API_BASE}${profile.profilePictureUrl}`}
+            alt="avatar"
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : (
+          <span className="text-2xl font-black text-white">
+            {profile?.fullName?.charAt(0).toUpperCase()}
+          </span>
+        )}
       </div>
     </div>
   );
 };
 
-// ─── Stats Row ────────────────────────────────────────────────────────────────
-const StatsRow = ({ appointments, parts, reviews }) => {
-  const stats = [
-    { label: 'Appointments',  value: appointments?.length ?? 0, emoji: '📅', color: '#2563eb', bg: '#eff6ff' },
-    { label: 'Part Requests', value: parts?.length ?? 0,        emoji: '📦', color: '#059669', bg: '#f0fdf4' },
-    { label: 'Reviews',       value: reviews?.length ?? 0,      emoji: '⭐', color: '#7c3aed', bg: '#fdf4ff' },
-  ];
+// ─── Stat Cards ───────────────────────────────────────────────────────────────
+const statConfig = [
+  {
+    label: 'Appointments',
+    icon: <CalendarIcon size={16} color="#4f46e5" />,
+    iconBg: '#eef2ff',
+    iconColor: '#4f46e5',
+  },
+  {
+    label: 'Part Requests',
+    icon: <BoxIcon size={16} color="#4f46e5" />,
+    iconBg: '#eef2ff',
+    iconColor: '#4f46e5',
+  },
+  {
+    label: 'Reviews',
+    icon: <StarIcon size={16} color="#4f46e5" />,
+    iconBg: '#eef2ff',
+    iconColor: '#4f46e5',
+  },
+  {
+    label: 'Vehicle',
+    icon: <CarIcon size={16} color="#4f46e5" />,
+    iconBg: '#eef2ff',
+    iconColor: '#4f46e5',
+    badge: 'Registered',
+  },
+];
+
+const StatCards = ({ appointments, parts, reviews }) => {
+  const values = [appointments?.length ?? 0, parts?.length ?? 0, reviews?.length ?? 0, 1];
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 24 }}>
-      {stats.map((s) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 20 }}>
+      {statConfig.map((s, i) => (
         <div key={s.label} style={{
-          background: '#fff', borderRadius: 14,
-          border: '1px solid #f1f5f9',
-          boxShadow: '0 2px 12px rgba(99,102,241,0.05)',
-          padding: '14px 16px',
+          background: '#fff',
+          border: '1px solid #e8eaf0',
+          borderRadius: 12,
+          padding: '18px 20px',
+          boxShadow: '0 1px 4px rgba(15,23,42,0.05)',
         }}>
-          <div style={{ width: 36, height: 36, borderRadius: 9, background: s.bg, marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-            {s.emoji}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div style={{
+              width: 34, height: 34, borderRadius: 8,
+              background: s.iconBg,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {s.icon}
+            </div>
+            {s.badge && (
+              <span style={{
+                fontSize: 10, fontWeight: 700, color: s.iconColor,
+                background: s.iconBg, padding: '2px 8px',
+                borderRadius: 4, letterSpacing: '0.05em', textTransform: 'uppercase',
+              }}>
+                {s.badge}
+              </span>
+            )}
           </div>
-          <p style={{ margin: 0, fontSize: 18, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</p>
-          <p style={{ margin: '4px 0 0', fontSize: 11, color: '#94a3b8' }}>{s.label}</p>
+          <p style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 4 }}>
+            {s.label}
+          </p>
+          <p style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.03em', lineHeight: 1 }}>
+            {values[i]}
+          </p>
         </div>
       ))}
     </div>
+  );
+};
+
+// ─── Shared Table Shell ───────────────────────────────────────────────────────
+const SectionShell = ({ title, subtitle, count, accentColor, accentBg, icon, isLoading, isEmpty, emptyMsg, children }) => (
+  <div style={{
+    background: '#fff',
+    border: '1px solid #e8eaf0',
+    borderRadius: 12,
+    overflow: 'hidden',
+    boxShadow: '0 1px 4px rgba(15,23,42,0.05)',
+  }}>
+    {/* Header */}
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '14px 20px',
+      borderBottom: '1px solid #f1f5f9',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{
+          width: 30, height: 30, borderRadius: 7,
+          background: accentBg,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          {icon}
+        </div>
+        <div>
+          <p style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 1 }}>{title}</p>
+          <p style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>{subtitle}</p>
+        </div>
+      </div>
+      <span style={{
+        fontSize: 11, fontWeight: 700, color: accentColor,
+        background: accentBg, padding: '2px 9px', borderRadius: 4,
+      }}>
+        {count}
+      </span>
+    </div>
+
+    {/* Body */}
+    {isLoading ? (
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0' }}>
+        <Spinner />
+      </div>
+    ) : isEmpty ? (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '44px 0', color: '#cbd5e1' }}>
+        <div style={{ marginBottom: 8, opacity: 0.5 }}>{icon}</div>
+        <p style={{ fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>{emptyMsg}</p>
+      </div>
+    ) : children}
+  </div>
+);
+
+const TableHeader = ({ cols }) => (
+  <thead>
+    <tr style={{ borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+      {cols.map((c) => (
+        <th key={c} style={{
+          padding: '9px 20px', textAlign: 'left',
+          fontSize: 10, fontWeight: 700, letterSpacing: '0.07em',
+          textTransform: 'uppercase', color: '#94a3b8',
+        }}>
+          {c}
+        </th>
+      ))}
+    </tr>
+  </thead>
+);
+
+// ─── Appointments Section ─────────────────────────────────────────────────────
+const AppointmentsSection = ({ data, isLoading }) => {
+  const items = (data ?? []).slice(0, 5);
+
+  return (
+    <SectionShell
+      title="Appointments"
+      subtitle="Upcoming service bookings"
+      count={data?.length ?? 0}
+      accentColor="#4f46e5"
+      accentBg="#eef2ff"
+      icon={<CalendarIcon size={14} color="#4f46e5" />}
+      isLoading={isLoading}
+      isEmpty={items.length === 0}
+      emptyMsg="No appointments yet"
+    >
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <TableHeader cols={['Service', 'Date', 'Status']} />
+        <tbody>
+          {items.map((a, i) => (
+            <tr key={a.id ?? i} style={{ borderBottom: i < items.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+              <td style={{ padding: '12px 20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{
+                    width: 28, height: 28, borderRadius: 6,
+                    background: '#eef2ff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  }}>
+                    <WrenchIcon size={12} color="#4f46e5" />
+                  </div>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
+                    {a.serviceType || 'Appointment'}
+                  </span>
+                </div>
+              </td>
+              <td style={{ padding: '12px 20px', fontSize: 13, color: '#64748b' }}>{fmtDate(a.scheduledDate)}</td>
+              <td style={{ padding: '12px 20px' }}><StatusBadge status={a.status || 'Scheduled'} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </SectionShell>
+  );
+};
+
+// ─── Part Requests Section ────────────────────────────────────────────────────
+const PartRequestsSection = ({ data, isLoading }) => {
+  const items = (data ?? []).slice(0, 5);
+
+  return (
+    <SectionShell
+      title="Part Requests"
+      subtitle="Your requested parts"
+      count={data?.length ?? 0}
+      accentColor="#4f46e5"
+      accentBg="#eef2ff"
+      icon={<BoxIcon size={14} color="#4f46e5" />}
+      isLoading={isLoading}
+      isEmpty={items.length === 0}
+      emptyMsg="No part requests yet"
+    >
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <TableHeader cols={['Part', 'Date', 'Status']} />
+        <tbody>
+          {items.map((p, i) => (
+            <tr key={p.id ?? i} style={{ borderBottom: i < items.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+              <td style={{ padding: '12px 20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{
+                    width: 28, height: 28, borderRadius: 6,
+                    background: '#eef2ff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  }}>
+                    <GearIcon size={12} color="#4f46e5" />
+                  </div>
+                  <div>
+                    <p style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', marginBottom: 1 }}>
+                      {p.partName || 'Part Request'}
+                    </p>
+                    {p.category && (
+                      <p style={{ fontSize: 11, color: '#94a3b8' }}>{p.category}</p>
+                    )}
+                  </div>
+                </div>
+              </td>
+              <td style={{ padding: '12px 20px', fontSize: 13, color: '#64748b' }}>{fmtDate(p.createdAt)}</td>
+              <td style={{ padding: '12px 20px' }}><StatusBadge status={p.status || 'Pending'} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </SectionShell>
   );
 };
 
@@ -271,7 +375,7 @@ const CustomerDashboardPage = () => {
     queryFn: () => api.get('/partrequests').then((r) => r.data.data),
   });
 
-  const { data: reviews, isLoading: reviewsLoading } = useQuery({
+  const { data: reviews } = useQuery({
     queryKey: ['reviews'],
     queryFn: () => api.get('/servicereviews').then((r) => r.data.data),
   });
@@ -279,13 +383,23 @@ const CustomerDashboardPage = () => {
   if (profileLoading) return <Spinner />;
 
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto' }}>
-      <WelcomeBanner profile={profile} />
-      <StatsRow appointments={appointments} parts={parts} reviews={reviews} />
+    <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+      {/* Page heading */}
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', marginBottom: 2 }}>
+          Dashboard
+        </h1>
+        <p style={{ fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>
+          Welcome back — here's your overview
+        </p>
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
+      <WelcomeBanner profile={profile} />
+      <StatCards appointments={appointments} parts={parts} reviews={reviews} />
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <AppointmentsSection data={appointments} isLoading={apptLoading} />
-        <PartRequestsSection data={parts}        isLoading={partsLoading} />
+        <PartRequestsSection data={parts} isLoading={partsLoading} />
       </div>
     </div>
   );
