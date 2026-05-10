@@ -8,36 +8,36 @@ import NotificationDropdown from './NotificationDropdown';
 import ToastContainer from '../ui/ToastContainer';
 
 const customerNavItems = [
-  { to: '/my-dashboard', label: 'My Dashboard', icon: 'dashboard' },
-  { to: '/my-appointments', label: 'Appointments', icon: 'calendar_month' },
-  { to: '/my-part-requests', label: 'Part Requests', icon: 'build_circle' },
-  { to: '/my-reviews', label: 'My Reviews', icon: 'star' },
-  { to: '/my-purchase-history', label: 'Purchase History', icon: 'receipt' },
-  { to: '/my-service-history', label: 'Service History', icon: 'history' },
+  { to: '/my-dashboard',        label: 'My Dashboard',    icon: 'dashboard' },
+  { to: '/my-appointments',     label: 'Appointments',    icon: 'calendar_month' },
+  { to: '/my-part-requests',    label: 'Part Requests',   icon: 'build_circle' },
+  { to: '/my-reviews',          label: 'My Reviews',      icon: 'star' },
+  { to: '/my-purchase-history', label: 'Purchase History',icon: 'receipt' },
+  { to: '/my-service-history',  label: 'Service History', icon: 'history' },
 ];
 
 const staffNavItems = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
+  { to: '/parts',     label: 'Inventory', icon: 'inventory_2' },
   { to: '/customers', label: 'Customers', icon: 'groups' },
 ];
 
 const adminNavItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { to: '/parts', label: 'Inventory', icon: 'inventory_2' },
-  { to: '/customers', label: 'Customers', icon: 'groups' },
-  { to: '/sales-invoices', label: 'Sales Invoices', icon: 'receipt' },
-  { to: '/staff', label: 'Staff', icon: 'badge' },
-  { to: '/vendors', label: 'Vendors', icon: 'storefront' },
-  { to: '/purchase-invoices', label: 'Purchase Invoices', icon: 'receipt_long' },
-  { to: '/reports/financial', label: 'Financial Reports', icon: 'bar_chart' },
-  { to: '/reports/customers', label: 'Customer Reports', icon: 'analytics' },
+  { to: '/dashboard',          label: 'Dashboard',          icon: 'dashboard' },
+  { to: '/parts',              label: 'Inventory',          icon: 'inventory_2' },
+  { to: '/customers',          label: 'Customers',          icon: 'groups' },
+  { to: '/sales-invoices',     label: 'Sales Invoices',     icon: 'receipt' },
+  { to: '/staff',              label: 'Staff',              icon: 'badge' },
+  { to: '/vendors',            label: 'Vendors',            icon: 'storefront' },
+  { to: '/purchase-invoices',  label: 'Purchase Invoices',  icon: 'receipt_long' },
+  { to: '/reports/financial',  label: 'Financial Reports',  icon: 'bar_chart' },
+  { to: '/reports/customers',  label: 'Customer Reports',   icon: 'analytics' },
 ];
 
 const adminCustomerRequestsItems = [
-  { to: '/admin/customer-requests/parts', label: 'Part Requests', icon: 'inventory' },
-  { to: '/admin/customer-requests/appointments', label: 'Service Appointments', icon: 'calendar_month' },
-  { to: '/admin/customer-requests/reviews', label: 'Service Reviews', icon: 'star' },
+  { to: '/admin/customer-requests/parts',        label: 'Part Requests',       icon: 'inventory' },
+  { to: '/admin/customer-requests/appointments', label: 'Service Appointments',icon: 'calendar_month' },
+  { to: '/admin/customer-requests/reviews',      label: 'Service Reviews',     icon: 'star' },
 ];
 
 const NavItem = ({ to, label, icon }) => (
@@ -62,12 +62,14 @@ const Sidebar = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
-  const isAdmin = user?.role === 'Admin';
-  const isStaff = user?.role === 'Staff';
+  const isAdmin    = user?.role === 'Admin';
+  const isStaff    = user?.role === 'Staff';
   const isCustomer = user?.role === 'Customer';
 
-  const [signingOut, setSigningOut] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [signingOut,         setSigningOut]         = useState(false);
+  const [showNotifications,  setShowNotifications]  = useState(false);
+
+  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:7000';
 
   const { data: notificationCount } = useQuery({
     queryKey: ['lowStockCount'],
@@ -83,6 +85,7 @@ const Sidebar = () => {
     refetchInterval: 60000,
   });
 
+  // Fetch customer profile to get profile picture
   const { data: customerProfile } = useQuery({
     queryKey: ['customerProfile'],
     queryFn: () => api.get('/profile/customer').then((r) => r.data),
@@ -108,17 +111,24 @@ const Sidebar = () => {
 
   const getNavItems = () => {
     if (isCustomer) return customerNavItems;
-    if (isAdmin) return adminNavItems;
-    if (isStaff) return staffNavItems;
+    if (isAdmin)    return adminNavItems;
+    if (isStaff)    return staffNavItems;
     return [];
   };
 
-  const avatarLetter = user?.fullName?.charAt(0).toUpperCase();
+  const avatarLetter = user?.fullName?.charAt(0)?.toUpperCase();
+
+  // Build full profile picture URL for customer
+  const rawPicUrl = customerProfile?.profilePictureUrl ?? null;
+  const profilePicUrl = rawPicUrl
+    ? rawPicUrl.startsWith('http') ? rawPicUrl : `${API_BASE}${rawPicUrl}`
+    : null;
 
   return (
     <>
       <aside className="fixed left-0 top-0 h-screen w-64 flex flex-col bg-slate-900 border-r border-slate-800 z-50">
 
+        {/* Header */}
         <div className="flex items-center justify-between p-4">
           <h1 className="text-white font-bold">Vehora</h1>
 
@@ -129,7 +139,7 @@ const Sidebar = () => {
           )}
         </div>
 
-        {/* NAV */}
+        {/* Navigation */}
         <nav className="flex-1 overflow-y-auto">
           {getNavItems().map((item) => (
             <NavItem key={item.to} {...item} />
@@ -145,26 +155,38 @@ const Sidebar = () => {
           )}
         </nav>
 
-        {/* BOTTOM */}
+        {/* Bottom Profile Section */}
         <div className="border-t border-slate-800 p-4">
-          <NavLink to="/profile" className="flex items-center gap-3 text-white">
-            <div className="w-8 h-8 bg-indigo-600 flex items-center justify-center rounded">
-              {avatarLetter}
+          <NavLink
+            to={isCustomer ? '/my-profile' : '/profile'}
+            className="flex items-center gap-3 text-white"
+          >
+            {/* Avatar — shows profile pic for customers, initial letter for staff/admin */}
+            <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center overflow-hidden flex-shrink-0">
+              {isCustomer && profilePicUrl ? (
+                <img
+                  src={profilePicUrl}
+                  alt={user?.fullName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-sm font-bold text-white">{avatarLetter}</span>
+              )}
             </div>
-            <div>
-              <p className="text-sm">{user?.fullName}</p>
+
+            <div className="min-w-0">
+              <p className="text-sm font-semibold truncate">{user?.fullName}</p>
               <p className="text-xs text-slate-400">{user?.role}</p>
             </div>
           </NavLink>
 
           <button
             onClick={handleLogout}
-            className="mt-3 text-sm text-red-400"
+            className="mt-3 text-sm text-red-400 hover:text-red-300 transition-colors"
           >
             Logout
           </button>
         </div>
-
       </aside>
 
       {isAdmin && (
