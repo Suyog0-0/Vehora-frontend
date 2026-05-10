@@ -32,8 +32,14 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
     rating: 4, title: '', reviewText: '', wouldRecommend: true, serviceType: ''
   });
 
+  // Holds client-side validation messages so they show in the modal's
+  // existing error banner 
+  const [validationError, setValidationError] = useState('');
+
   const handleChange = (field, value) => {
     try {
+      // Clear any previous validation error when the user starts correcting input
+      setValidationError('');
       setFormData(prev => ({ ...prev, [field]: value }));
     } catch (error) {
       console.error('Error updating form data:', error);
@@ -42,40 +48,44 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Validate form data
+
+    // Run all field checks before sending to the server; surface the
+  
     if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
-      alert('Please select a valid rating between 1 and 5 stars');
+      setValidationError('Please select a valid rating between 1 and 5 stars');
       return;
     }
-    
+
     if (!formData.title || formData.title.trim().length === 0) {
-      alert('Review title is required');
+      setValidationError('Review title is required');
       return;
     }
-    
+
     if (!formData.reviewText || formData.reviewText.trim().length === 0) {
-      alert('Review details are required');
+      setValidationError('Review details are required');
       return;
     }
-    
+
     if (formData.reviewText.trim().length < 10) {
-      alert('Review details must be at least 10 characters long');
+      setValidationError('Review details must be at least 10 characters long');
       return;
     }
-    
-    // Submit the form
+
+   
     onSubmit(formData);
   };
+
+  // Either a server-side error from the parent or a local validation message
+  const displayError = serverError || validationError;
 
   return (
     <Modal onClose={onClose} title="Write Service Review" subtitle="Vehora Core System">
       <div className="w-full max-w-lg">
 
-        {serverError && (
+        {displayError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
             <AlertCircle size={16} className="text-red-500" />
-            <span className="text-sm text-red-600">{serverError}</span>
+            <span className="text-sm text-red-600">{displayError}</span>
           </div>
         )}
 

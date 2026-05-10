@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { X, Package, AlertTriangle, TrendingUp, RefreshCw, Check } from 'lucide-react';
 import api from '../../api/axios';
 
 const NotificationDropdown = ({ isOpen, onClose }) => {
-  const queryClient = useQueryClient();
   const [readNotifications, setReadNotifications] = useState(new Set());
 
-  // Fetch low stock notifications
   const { data: notifications, isLoading, error, refetch } = useQuery({
     queryKey: ['lowStockNotifications'],
     queryFn: async () => {
@@ -25,14 +23,14 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     enabled: isOpen,
   });
 
-  // Show toast notification when notifications are fetched
+  // Toast feedback when notifications finish loading after a manual fetch
   const handleNotificationFetch = () => {
     if (notifications && notifications.length > 0 && typeof window !== 'undefined' && window.showToast) {
       window.showToast(`${notifications.length} low stock notifications loaded`, 'info', 2000);
     }
   };
 
-  // Mark notification as read
+  // Mark a single notification as read and show a toast confirmation
   const markAsRead = (notificationId) => {
     setReadNotifications(prev => new Set(prev).add(notificationId));
     if (typeof window !== 'undefined' && window.showToast) {
@@ -40,7 +38,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     }
   };
 
-  // Mark all as read
+  // Mark every visible notification as read in one go
   const markAllAsRead = () => {
     const allIds = notifications?.map(n => n.id) || [];
     setReadNotifications(new Set(allIds));
@@ -79,12 +77,14 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
   return (
     <>
-      <div 
-        className="fixed inset-0 z-40" 
+      {/* Invisible backdrop — clicking anywhere outside closes the dropdown */}
+      <div
+        className="fixed inset-0 z-40"
         onClick={onClose}
       />
+
+      {/* Dropdown opens just to the right of the sidebar, aligned below the bell button */}
       <div className="fixed left-64 top-16 w-96 max-h-[80vh] bg-white rounded-lg shadow-2xl border border-slate-200 z-50 overflow-hidden">
-        {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center">
@@ -96,16 +96,6 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button
-              onClick={() => {
-                refetch();
-                handleNotificationFetch();
-              }}
-              className="p-1.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
-              disabled={isLoading}
-            >
-              <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-            </button>
             {notifications && notifications.length > 0 && (
               <button
                 onClick={markAllAsRead}
@@ -146,7 +136,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : notifications && notifications.length > 0 ? (
             <div className="p-2">
-              {/* Summary */}
+              {/* Priority summary bar at the top of the list */}
               <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-2">
                 <div className="flex items-center justify-between">
                   <div>
@@ -177,14 +167,14 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              {/* Notifications List */}
+              {/* Individual notification cards */}
               <div className="space-y-2">
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
                     className={`bg-white border rounded-lg p-3 hover:shadow-md transition-all ${
-                      readNotifications.has(notification.id) 
-                        ? 'border-slate-200 opacity-60' 
+                      readNotifications.has(notification.id)
+                        ? 'border-slate-200 opacity-60'
                         : 'border-indigo-200 bg-indigo-50/30'
                     }`}
                   >
