@@ -1,277 +1,292 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Package, DollarSign, CheckCircle } from 'lucide-react';
 import api from '../../api/axios';
-import { PageHeader, Badge, Spinner } from '../../components/ui';
-import { CustomerHistoryChart } from './CustomerHistoryChart';
+import { Spinner } from '../../components/ui';
 
-const CustomerDashboardPage = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:7000';
 
-  const { data: history, isLoading: historyLoading } = useQuery({
-    queryKey: ['customerHistory'],
-    queryFn: async () => {
-      const response = await api.get('/customerhistory');
-      return response.data.data;
-    },
-  });
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const fmtDate = (d) =>
+  new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  const { data: serviceHistory, isLoading: serviceLoading } = useQuery({
-    queryKey: ['serviceHistory'],
-    queryFn: async () => {
-      const response = await api.get('/customerhistory/service');
-      return response.data.data;
-    },
-  });
+const statusMeta = {
+  Pending:            { color: '#d97706', bg: '#fef3c7' },
+  Approved:           { color: '#059669', bg: '#d1fae5' },
+  Rejected:           { color: '#dc2626', bg: '#fee2e2' },
+  Completed:          { color: '#6366f1', bg: '#ede9fe' },
+  Cancelled:          { color: '#6b7280', bg: '#f3f4f6' },
+  Ordered:            { color: '#7c3aed', bg: '#ede9fe' },
+  Available:          { color: '#059669', bg: '#d1fae5' },
+  Scheduled:          { color: '#2563eb', bg: '#dbeafe' },
+  Confirmed:          { color: '#059669', bg: '#d1fae5' },
+  'In Progress':      { color: '#d97706', bg: '#fef3c7' },
+  'Pending Approval': { color: '#d97706', bg: '#fef3c7' },
+  Paid:               { color: '#059669', bg: '#d1fae5' },
+  Unpaid:             { color: '#dc2626', bg: '#fee2e2' },
+};
 
-  const { data: purchaseHistory, isLoading: purchaseLoading } = useQuery({
-    queryKey: ['purchaseHistory'],
-    queryFn: async () => {
-      const response = await api.get('/customerhistory/purchase');
-      return response.data.data;
-    },
-  });
+const StatusBadge = ({ status }) => {
+  const m = statusMeta[status] || { color: '#6b7280', bg: '#f3f4f6' };
+  return (
+    <span style={{
+      background: m.bg, color: m.color,
+      fontSize: 11, fontWeight: 700, letterSpacing: '0.04em',
+      padding: '3px 10px', borderRadius: 99, textTransform: 'uppercase',
+      whiteSpace: 'nowrap',
+    }}>
+      {status}
+    </span>
+  );
+};
 
-  const calculateStats = () => {
-    if (!history) return null;
-    const totalServices = history.serviceHistory?.length || 0;
-    const totalPurchases = history.purchaseHistory?.length || 0;
-    const totalSpent = history.purchaseHistory?.reduce((sum, item) => sum + (item.totalPrice || 0), 0) || 0;
-    const completedServices = history.serviceHistory?.filter(s => s.status === 'Completed').length || 0;
-    return { totalServices, totalPurchases, totalSpent, completedServices };
-  };
+// ─── Card ─────────────────────────────────────────────────────────────────────
+const Card = ({ children, style = {} }) => (
+  <div style={{
+    background: '#fff', borderRadius: 16,
+    border: '1px solid #f1f5f9',
+    boxShadow: '0 2px 16px rgba(99,102,241,0.06)',
+    padding: '20px 22px', ...style,
+  }}>
+    {children}
+  </div>
+);
 
-  const stats = calculateStats();
+// ─── Section Header ───────────────────────────────────────────────────────────
+const SectionHeader = ({ emoji, title, count }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+    <div style={{
+      width: 36, height: 36, borderRadius: 10,
+      background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontSize: 18, flexShrink: 0,
+    }}>
+      {emoji}
+    </div>
+    <p style={{ margin: 0, flex: 1, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+      {title}
+    </p>
+    {count !== undefined && (
+      <span style={{
+        background: '#ede9fe', color: '#6366f1',
+        fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 99,
+      }}>
+        {count}
+      </span>
+    )}
+  </div>
+);
 
-  if (historyLoading || serviceLoading || purchaseLoading) return <Spinner />;
+// ─── Empty ────────────────────────────────────────────────────────────────────
+const Empty = ({ text }) => (
+  <div style={{
+    display: 'flex', flexDirection: 'column', alignItems: 'center',
+    padding: '28px 0', gap: 8,
+  }}>
+    <div style={{ fontSize: 28, opacity: 0.2 }}>◯</div>
+    <p style={{ margin: 0, fontSize: 13, color: '#94a3b8' }}>{text}</p>
+  </div>
+);
+
+// ─── Generic Row ──────────────────────────────────────────────────────────────
+const Row = ({ iconBg, icon, title, sub, right, last }) => (
+  <div style={{
+    display: 'flex', alignItems: 'center', gap: 14,
+    padding: '12px 0',
+    borderBottom: last ? 'none' : '1px solid #f8fafc',
+  }}>
+    <div style={{
+      width: 38, height: 38, borderRadius: 10,
+      background: iconBg, flexShrink: 0,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17,
+    }}>
+      {icon}
+    </div>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <p style={{
+        margin: 0, fontSize: 13, fontWeight: 600, color: '#1e293b',
+        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+      }}>
+        {title}
+      </p>
+      {sub && <p style={{ margin: 0, fontSize: 12, color: '#94a3b8', marginTop: 2 }}>{sub}</p>}
+    </div>
+    <div style={{ flexShrink: 0 }}>{right}</div>
+  </div>
+);
+
+// ─── Profile Avatar ───────────────────────────────────────────────────────────
+const ProfileAvatar = ({ profile, size = 60 }) => {
+  const initial = profile?.fullName?.charAt(0).toUpperCase() ?? '?';
+  const rawUrl  = profile?.profilePictureUrl ?? null;
+  const avatarUrl = rawUrl
+    ? rawUrl.startsWith('http') ? rawUrl : `${API_BASE}${rawUrl}`
+    : null;
 
   return (
-    <div>
-      <PageHeader
-        title="Customer Dashboard"
-        subtitle="View your service history and purchase records"
-      />
+    <div style={{
+      width: size, height: size,
+      borderRadius: size * 0.27,
+      background: 'rgba(255,255,255,0.2)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontSize: size * 0.43, fontWeight: 800, color: '#fff',
+      flexShrink: 0,
+      border: '2px solid rgba(255,255,255,0.35)',
+      overflow: 'hidden',
+    }}>
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt={profile?.fullName ?? 'Profile'}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          onError={(e) => { e.target.style.display = 'none'; }}
+        />
+      ) : (
+        initial
+      )}
+    </div>
+  );
+};
 
-      {/* Tabs */}
-      <div className="border-b border-slate-200 mb-6">
-        <nav className="flex space-x-8">
-          {['overview', 'services', 'purchases'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${
-                activeTab === tab
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
+// ─── Appointments ─────────────────────────────────────────────────────────────
+const AppointmentsSection = ({ data, isLoading }) => {
+  const items = (data ?? []).slice(0, 4);
+  return (
+    <Card>
+      <SectionHeader emoji="📅" title="Upcoming Appointments" count={data?.length ?? 0} />
+      {isLoading ? <Spinner /> : items.length === 0 ? <Empty text="No appointments yet" /> : (
+        items.map((a, i) => (
+          <Row
+            key={a.id ?? i}
+            iconBg="#eff6ff" icon="🗓️"
+            title={a.serviceType || 'Appointment'}
+            sub={`${fmtDate(a.scheduledDate)}${a.vehicleDetails ? ` · ${a.vehicleDetails}` : ''}`}
+            right={<StatusBadge status={a.status || 'Scheduled'} />}
+            last={i === items.length - 1}
+          />
+        ))
+      )}
+    </Card>
+  );
+};
+
+// ─── Part Requests ────────────────────────────────────────────────────────────
+const PartRequestsSection = ({ data, isLoading }) => {
+  const items = (data ?? []).slice(0, 4);
+  return (
+    <Card>
+      <SectionHeader emoji="📦" title="Part Requests" count={data?.length ?? 0} />
+      {isLoading ? <Spinner /> : items.length === 0 ? <Empty text="No part requests yet" /> : (
+        items.map((p, i) => (
+          <Row
+            key={p.id ?? i}
+            iconBg="#f0fdf4" icon="🔩"
+            title={p.partName || 'Part Request'}
+            sub={`${fmtDate(p.createdAt)}${p.quantityRequested ? ` · Qty: ${p.quantityRequested}` : ''}${p.category ? ` · ${p.category}` : ''}`}
+            right={<StatusBadge status={p.status || 'Pending'} />}
+            last={i === items.length - 1}
+          />
+        ))
+      )}
+    </Card>
+  );
+};
+
+// ─── Welcome Banner ───────────────────────────────────────────────────────────
+const WelcomeBanner = ({ profile }) => {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  return (
+    <div style={{
+      borderRadius: 20,
+      background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #a78bfa 100%)',
+      padding: '28px 32px',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      marginBottom: 24, position: 'relative', overflow: 'hidden',
+    }}>
+      <div style={{ position: 'absolute', right: -30, top: -30, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+      <div style={{ position: 'absolute', right: 60, bottom: -40, width: 100, height: 100, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
+
+      <div style={{ position: 'relative' }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>
+          {greeting} 👋
+        </p>
+        <h1 style={{ margin: '4px 0 6px', fontSize: 26, fontWeight: 800, color: '#fff', letterSpacing: '-0.5px' }}>
+          {profile?.fullName ?? '—'}
+        </h1>
+        <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+          {profile?.vehicleMake} {profile?.vehicleModel}
+          {profile?.vehicleNumber && ` · ${profile.vehicleNumber}`}
+        </p>
       </div>
 
-      {/* Overview Tab */}
-      {activeTab === 'overview' && stats && (
-        <div className="space-y-6">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-600">Total Services</p>
-                  <p className="text-2xl font-bold text-[#0b1c30]">{stats.totalServices}</p>
-                </div>
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <Calendar size={24} className="text-blue-600" />
-                </div>
-              </div>
-            </div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <ProfileAvatar profile={profile} size={64} />
+      </div>
+    </div>
+  );
+};
 
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-600">Completed Services</p>
-                  <p className="text-2xl font-bold text-[#0b1c30]">{stats.completedServices}</p>
-                  <p className="text-xs text-slate-500">
-                    {stats.totalServices > 0
-                      ? `${Math.round((stats.completedServices / stats.totalServices) * 100)}% completion rate`
-                      : 'No services yet'}
-                  </p>
-                </div>
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <CheckCircle size={24} className="text-green-600" />
-                </div>
-              </div>
-            </div>
+// ─── Stats Row ────────────────────────────────────────────────────────────────
+const StatsRow = ({ appointments, parts, reviews }) => {
+  const stats = [
+    { label: 'Appointments',  value: appointments?.length ?? 0, emoji: '📅', color: '#2563eb', bg: '#eff6ff' },
+    { label: 'Part Requests', value: parts?.length ?? 0,        emoji: '📦', color: '#059669', bg: '#f0fdf4' },
+    { label: 'Reviews',       value: reviews?.length ?? 0,      emoji: '⭐', color: '#7c3aed', bg: '#fdf4ff' },
+  ];
 
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-600">Parts Purchased</p>
-                  <p className="text-2xl font-bold text-[#0b1c30]">{stats.totalPurchases}</p>
-                </div>
-                <div className="p-3 bg-purple-100 rounded-lg">
-                  <Package size={24} className="text-purple-600" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-600">Total Spent</p>
-                  <p className="text-2xl font-bold text-[#0b1c30]">Rs. {stats.totalSpent.toFixed(2)}</p>
-                </div>
-                <div className="p-3 bg-yellow-100 rounded-lg">
-                  <DollarSign size={24} className="text-yellow-600" />
-                </div>
-              </div>
-            </div>
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 24 }}>
+      {stats.map((s) => (
+        <div key={s.label} style={{
+          background: '#fff', borderRadius: 14,
+          border: '1px solid #f1f5f9',
+          boxShadow: '0 2px 12px rgba(99,102,241,0.05)',
+          padding: '14px 16px',
+        }}>
+          <div style={{ width: 36, height: 36, borderRadius: 9, background: s.bg, marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
+            {s.emoji}
           </div>
-
-          {/* Recent Activity */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Recent Services */}
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <h3 className="text-lg font-semibold text-[#0b1c30] mb-4">Recent Services</h3>
-              <div className="space-y-3">
-                {history?.serviceHistory?.slice(0, 5).map((service) => (
-                  <div key={service.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                    <div>
-                      <p className="font-medium text-[#0b1c30]">{service.serviceType}</p>
-                      <p className="text-xs text-slate-500">{new Date(service.serviceDate).toLocaleDateString()}</p>
-                    </div>
-                    <div className="text-right">
-                      <Badge color={service.status === 'Completed' ? 'green' : 'yellow'}>
-                        {service.status}
-                      </Badge>
-                      {service.cost && (
-                        <p className="text-sm font-medium text-slate-600 mt-1">Rs. {service.cost.toFixed(2)}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {(!history?.serviceHistory || history.serviceHistory.length === 0) && (
-                  <p className="text-slate-500 text-center py-4">No service history yet</p>
-                )}
-              </div>
-            </div>
-
-            {/* Recent Purchases */}
-            <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <h3 className="text-lg font-semibold text-[#0b1c30] mb-4">Recent Purchases</h3>
-              <div className="space-y-3">
-                {history?.purchaseHistory?.slice(0, 5).map((purchase) => (
-                  <div key={purchase.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                    <div>
-                      <p className="font-medium text-[#0b1c30]">{purchase.partName}</p>
-                      <p className="text-xs text-slate-500">{purchase.category} • Qty: {purchase.quantity}</p>
-                      <p className="text-xs text-slate-500">{new Date(purchase.purchaseDate).toLocaleDateString()}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-slate-600">Rs. {purchase.totalPrice.toFixed(2)}</p>
-                      <p className="text-xs text-slate-400">Rs. {purchase.unitPrice.toFixed(2)} each</p>
-                    </div>
-                  </div>
-                ))}
-                {(!history?.purchaseHistory || history.purchaseHistory.length === 0) && (
-                  <p className="text-slate-500 text-center py-4">No purchase history yet</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {history && (
-            <CustomerHistoryChart
-              serviceHistory={history.serviceHistory}
-              purchaseHistory={history.purchaseHistory}
-            />
-          )}
+          <p style={{ margin: 0, fontSize: 18, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</p>
+          <p style={{ margin: '4px 0 0', fontSize: 11, color: '#94a3b8' }}>{s.label}</p>
         </div>
-      )}
+      ))}
+    </div>
+  );
+};
 
-      {/* Services Tab */}
-      {activeTab === 'services' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-[#0b1c30]">Service History</h3>
-            <Badge color="blue">{serviceHistory?.length || 0} services</Badge>
-          </div>
-          {serviceHistory?.length === 0 ? (
-            <div className="bg-white p-8 text-center rounded-xl border border-slate-100">
-              <Calendar size={48} className="mx-auto text-slate-300 mb-4" />
-              <p className="text-slate-500">No service history available</p>
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  <tr>
-                    {['Date', 'Service Type', 'Status', 'Cost'].map((h) => (
-                      <th key={h} className="px-6 py-4">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {serviceHistory?.map((service) => (
-                    <tr key={service.id} className="hover:bg-indigo-50/30 transition-colors">
-                      <td className="px-6 py-4">{new Date(service.serviceDate).toLocaleDateString()}</td>
-                      <td className="px-6 py-4 font-medium text-[#0b1c30]">{service.serviceType}</td>
-                      <td className="px-6 py-4">
-                        <Badge color={service.status === 'Completed' ? 'green' : 'yellow'}>{service.status}</Badge>
-                      </td>
-                      <td className="px-6 py-4 text-slate-600">
-                        {service.cost ? `Rs. ${service.cost.toFixed(2)}` : 'N/A'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
+const CustomerDashboardPage = () => {
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['customerProfile'],
+    queryFn: () => api.get('/profile/customer').then((r) => r.data),
+  });
 
-      {/* Purchases Tab */}
-      {activeTab === 'purchases' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-[#0b1c30]">Purchase History</h3>
-            <Badge color="violet">{purchaseHistory?.length || 0} purchases</Badge>
-          </div>
-          {purchaseHistory?.length === 0 ? (
-            <div className="bg-white p-8 text-center rounded-xl border border-slate-100">
-              <Package size={48} className="mx-auto text-slate-300 mb-4" />
-              <p className="text-slate-500">No purchase history available</p>
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-[0px_20px_30px_rgba(19,27,46,0.05)]">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  <tr>
-                    {['Date', 'Part Name', 'Category', 'Quantity', 'Unit Price', 'Total'].map((h) => (
-                      <th key={h} className="px-6 py-4">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {purchaseHistory?.map((purchase) => (
-                    <tr key={purchase.id} className="hover:bg-indigo-50/30 transition-colors">
-                      <td className="px-6 py-4">{new Date(purchase.purchaseDate).toLocaleDateString()}</td>
-                      <td className="px-6 py-4 font-medium text-[#0b1c30]">{purchase.partName}</td>
-                      <td className="px-6 py-4"><Badge color="gray">{purchase.category}</Badge></td>
-                      <td className="px-6 py-4 text-slate-600">{purchase.quantity}</td>
-                      <td className="px-6 py-4 text-slate-600">Rs. {purchase.unitPrice.toFixed(2)}</td>
-                      <td className="px-6 py-4 font-medium text-slate-600">Rs. {purchase.totalPrice.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+  const { data: appointments, isLoading: apptLoading } = useQuery({
+    queryKey: ['appointments'],
+    queryFn: () => api.get('/serviceappointments').then((r) => r.data.data),
+  });
+
+  const { data: parts, isLoading: partsLoading } = useQuery({
+    queryKey: ['partRequests'],
+    queryFn: () => api.get('/partrequests').then((r) => r.data.data),
+  });
+
+  const { data: reviews, isLoading: reviewsLoading } = useQuery({
+    queryKey: ['reviews'],
+    queryFn: () => api.get('/servicereviews').then((r) => r.data.data),
+  });
+
+  if (profileLoading) return <Spinner />;
+
+  return (
+    <div style={{ maxWidth: 860, margin: '0 auto' }}>
+      <WelcomeBanner profile={profile} />
+      <StatsRow appointments={appointments} parts={parts} reviews={reviews} />
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
+        <AppointmentsSection data={appointments} isLoading={apptLoading} />
+        <PartRequestsSection data={parts}        isLoading={partsLoading} />
+      </div>
     </div>
   );
 };
