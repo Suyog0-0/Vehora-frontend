@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { User, Mail, Phone, Car, Hash, Calendar, Pencil, X, Check, MapPin, Camera } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
@@ -20,81 +20,41 @@ const InfoRow = ({ icon: Icon, label, value }) => (
   </div>
 );
 
-// ─── Year Picker ──────────────────────────────────────────────────────────────
+// ─── Year Picker (matches signup page — native date input) ────────────────────
 const YearPicker = ({ value, onChange, error }) => {
-  const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
-  const [decade, setDecade] = useState(() => Math.floor((value || currentYear) / 10) * 10);
-  const ref = useRef(null);
+  const dateValue = value ? `${value}-01-01` : '';
 
-  useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
-  }, []);
-
-  useEffect(() => { if (value) setDecade(Math.floor(value / 10) * 10); }, [value]);
-
-  const years = Array.from({ length: 12 }, (_, i) => decade + i);
+  const handleChange = (e) => {
+    const raw = e.target.value;
+    if (!raw) { onChange(undefined); return; }
+    const year = parseInt(raw.split('-')[0], 10);
+    if (!isNaN(year) && year >= 1990 && year <= currentYear + 1) {
+      onChange(year);
+    }
+  };
 
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={`w-full rounded-lg bg-slate-100 px-4 py-3 text-sm text-left flex items-center justify-between outline-none transition-all ${
-          error ? 'ring-1 ring-red-400' : open ? 'ring-1 ring-indigo-500 bg-white' : 'hover:bg-slate-200'
-        }`}
+    <div className="relative">
+      <span
+        className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+        style={{ fontSize: '17px', zIndex: 1 }}
       >
-        <span className={value ? 'text-[#0b1c30]' : 'text-slate-400'}>{value ?? 'Select year'}</span>
-        <span
-          className={`material-symbols-outlined text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-          style={{ fontSize: '16px' }}
-        >
-          expand_more
-        </span>
-      </button>
-
-      {open && (
-        <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-white rounded-xl border border-slate-200 shadow-[0_16px_40px_-8px_rgba(19,27,46,0.18)] p-4 w-full min-w-[260px]">
-          <div className="flex items-center justify-between mb-3">
-            <button type="button" onClick={() => setDecade((d) => d - 10)} disabled={decade <= 1980}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_left</span>
-            </button>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{decade} – {decade + 11}</p>
-            <button type="button" onClick={() => setDecade((d) => d + 10)} disabled={decade + 10 > currentYear + 1}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_right</span>
-            </button>
-          </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            {years.map((y) => {
-              const disabled = y > currentYear + 1 || y < 1990;
-              const selected = y === value;
-              return (
-                <button key={y} type="button" disabled={disabled}
-                  onClick={() => { onChange(y); setOpen(false); }}
-                  className={`py-2 rounded-lg text-sm font-semibold transition-all ${
-                    selected   ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                    : disabled ? 'text-slate-300 cursor-not-allowed'
-                               : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-600'
-                  }`}
-                >
-                  {y}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 pt-3 border-t border-slate-100 flex justify-center">
-            <button type="button" onClick={() => { onChange(currentYear); setOpen(false); }}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
-              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>today</span>
-              Current Year ({currentYear})
-            </button>
-          </div>
-        </div>
-      )}
+        calendar_month
+      </span>
+      <input
+        type="date"
+        value={dateValue}
+        onChange={handleChange}
+        min="1990-01-01"
+        max={`${currentYear + 1}-12-31`}
+        className={`w-full bg-slate-50 rounded-lg py-2.5 pl-10 pr-4 text-sm border transition-all outline-none
+          ${error
+            ? 'border-red-300 bg-red-50'
+            : 'border-transparent focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 hover:bg-slate-100'
+          }
+          ${!value ? 'text-slate-400' : 'text-[#0b1c30] font-semibold'}`}
+      />
     </div>
   );
 };
@@ -108,17 +68,25 @@ const schema = z.object({
   vehicleNumber:   z.string().min(2, 'Vehicle number is required'),
   vehicleMake:     z.string().min(2, 'Vehicle make is required'),
   vehicleModel:    z.string().min(2, 'Vehicle model is required'),
-  vehicleYear:     z.number({ invalid_type_error: 'Please select a year' }).int().min(1990).max(new Date().getFullYear() + 1),
+  vehicleYear:     z.number({ invalid_type_error: 'Please select a year' })
+                    .int()
+                    .min(1990, 'Min year is 1990')
+                    .max(new Date().getFullYear() + 1, 'Invalid year'),
   currentPassword: z.string().optional(),
   newPassword:     z.string().optional(),
+  confirmPassword: z.string().optional(),
 })
-.refine((d) => !d.newPassword || d.currentPassword, {
+.refine((d) => !d.newPassword || !!d.currentPassword, {
   message: 'Current password is required to set a new password',
   path: ['currentPassword'],
 })
 .refine((d) => !d.newPassword || d.newPassword.length >= 6, {
   message: 'New password must be at least 6 characters',
   path: ['newPassword'],
+})
+.refine((d) => !d.newPassword || d.newPassword === d.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
 });
 
 // ─── Edit Form ────────────────────────────────────────────────────────────────
@@ -126,7 +94,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const { register, handleSubmit, control, formState: { errors } } = useForm({
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName:        profile.fullName,
@@ -139,6 +107,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
       vehicleYear:     profile.vehicleYear,
       currentPassword: '',
       newPassword:     '',
+      confirmPassword: '',
     },
   });
 
@@ -150,16 +119,38 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
 
   const onSubmit = (data) => {
     setServerError('');
-    const payload = { ...data };
-    if (!payload.currentPassword) delete payload.currentPassword;
-    if (!payload.newPassword)     delete payload.newPassword;
+
+    // Build payload — only include password fields if changing password
+    const payload = {
+      fullName:      data.fullName,
+      email:         data.email,
+      phone:         data.phone,
+      address:       data.address,
+      vehicleNumber: data.vehicleNumber,
+      vehicleMake:   data.vehicleMake,
+      vehicleModel:  data.vehicleModel,
+      vehicleYear:   data.vehicleYear,
+    };
+
+    if (data.newPassword) {
+      payload.currentPassword = data.currentPassword;
+      payload.newPassword     = data.newPassword;
+    }
+
     mutation.mutate(payload);
+  };
+
+  const handleCancel = () => {
+    reset();
+    setServerError('');
+    onCancel();
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {serverError && <ErrorMsg message={serverError} />}
 
+      {/* Personal Info */}
       <div className="grid grid-cols-2 gap-4">
         <Field label="Full Name" error={errors.fullName?.message}>
           <Input {...register('fullName')} placeholder="Full Name" />
@@ -179,6 +170,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
         </div>
       </div>
 
+      {/* Vehicle Details */}
       <div className="pt-4 border-t border-slate-100">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
           <Car size={14} className="text-slate-400" /> Vehicle Details
@@ -201,7 +193,11 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
                 name="vehicleYear"
                 control={control}
                 render={({ field }) => (
-                  <YearPicker value={field.value} onChange={field.onChange} error={errors.vehicleYear} />
+                  <YearPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.vehicleYear}
+                  />
                 )}
               />
             </Field>
@@ -209,6 +205,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
         </div>
       </div>
 
+      {/* Password Change */}
       <div className="pt-4 border-t border-slate-100">
         <button
           type="button"
@@ -218,20 +215,26 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
           <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>lock</span>
           {showPassword ? 'Cancel Password Change' : 'Change Password'}
         </button>
+
         {showPassword && (
           <div className="grid grid-cols-2 gap-4 mt-4">
-            <Field label="Current Password" error={errors.currentPassword?.message}>
-              <Input {...register('currentPassword')} type="password" placeholder="Current password" />
-            </Field>
+            <div className="col-span-2">
+              <Field label="Current Password" error={errors.currentPassword?.message}>
+                <Input {...register('currentPassword')} type="password" placeholder="Enter current password" />
+              </Field>
+            </div>
             <Field label="New Password" error={errors.newPassword?.message}>
-              <Input {...register('newPassword')} type="password" placeholder="New password" />
+              <Input {...register('newPassword')} type="password" placeholder="Min 6 characters" />
+            </Field>
+            <Field label="Confirm New Password" error={errors.confirmPassword?.message}>
+              <Input {...register('confirmPassword')} type="password" placeholder="Repeat new password" />
             </Field>
           </div>
         )}
       </div>
 
       <div className="flex justify-end gap-3 pt-2">
-        <Button variant="secondary" type="button" onClick={onCancel}>
+        <Button variant="secondary" type="button" onClick={handleCancel}>
           <X size={15} /> Cancel
         </Button>
         <Button type="submit" disabled={mutation.isPending}>
@@ -247,7 +250,7 @@ const CustomerProfilePage = () => {
   const [editing,   setEditing]   = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState('');
-  const [imgTs,     setImgTs]     = useState(Date.now()); // ← cache-buster, updated after every upload
+  const [imgTs,     setImgTs]     = useState(Date.now());
   const fileRef = useRef(null);
   const qc      = useQueryClient();
 
@@ -263,7 +266,6 @@ const CustomerProfilePage = () => {
     setEditing(false);
   };
 
-  // ── Profile picture upload ──────────────────────────────────────────────────
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -274,21 +276,13 @@ const CustomerProfilePage = () => {
     try {
       const fd = new FormData();
       fd.append('profilePicture', file);
-
-      // Do NOT set Content-Type manually — axios sets it with the correct boundary
       const res = await api.put('/profile/customer/picture', fd);
-
-      // Update cached profile with new URL
       qc.setQueryData(['customerProfile'], (old) =>
         old ? { ...old, profilePictureUrl: res.data.profilePictureUrl } : old
       );
-
-      // Bump timestamp so the <img> src changes and browser fetches the new file
       setImgTs(Date.now());
-
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Upload failed.';
-      setUploadErr(msg);
+      setUploadErr(err.response?.data?.message || err.message || 'Upload failed.');
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -297,7 +291,6 @@ const CustomerProfilePage = () => {
 
   if (isLoading) return <Spinner />;
 
-  // imgTs changes after each upload → browser always fetches the latest file
   const picUrl = profile?.profilePictureUrl
     ? `${API_BASE}${profile.profilePictureUrl}?v=${imgTs}`
     : null;
@@ -343,7 +336,6 @@ const CustomerProfilePage = () => {
                 }
               </button>
 
-              {/* Hidden file input */}
               <input
                 ref={fileRef}
                 type="file"
@@ -359,7 +351,6 @@ const CustomerProfilePage = () => {
             </span>
           </div>
 
-          {/* Upload error */}
           {uploadErr && (
             <p className="text-xs text-red-500 -mt-4 mb-3 flex items-center gap-1">
               <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>error</span>
@@ -367,7 +358,6 @@ const CustomerProfilePage = () => {
             </p>
           )}
 
-          {/* Name + email */}
           <h2 className="text-xl font-black text-[#0b1c30]">{profile?.fullName}</h2>
           <p className="text-sm text-slate-400 mt-0.5">{profile?.email}</p>
         </div>
