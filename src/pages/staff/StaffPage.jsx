@@ -5,7 +5,6 @@ import api from '../../api/axios';
 import { PageHeader, Button, Badge, EmptyState, Spinner, DeleteModal } from '../../components/ui';
 import { CreateStaffModal, EditStaffModal, ViewStaffModal, RolePickerModal } from './StaffModals';
 
-// ── Moved outside StaffPage ──────────────────────────────────────────────────
 const StaffTable = ({ rows, accentColor, onView, onEdit, onDelete }) => {
   const isViolet = accentColor === 'violet';
   return (
@@ -88,8 +87,6 @@ const StaffTable = ({ rows, accentColor, onView, onEdit, onDelete }) => {
   );
 };
 
-// ────────────────────────────────────────────────────────────────────────────
-
 const StaffPage = () => {
   const qc = useQueryClient();
   const [modal, setModal] = useState(null);
@@ -124,8 +121,14 @@ const StaffPage = () => {
   const openEdit = (s) => { setServerError(''); setModal({ mode: 'edit', data: s }); };
   const closeModal = () => setModal(null);
 
-  const admins = staff?.filter((s) => s.role === 'Admin') ?? [];
-  const staffMembers = staff?.filter((s) => s.role === 'Staff') ?? [];
+  // Sort: default always first, then rest
+  const sortRows = (rows) => [
+    ...rows.filter((s) => s.isDefault),
+    ...rows.filter((s) => !s.isDefault),
+  ];
+
+  const admins       = sortRows(staff?.filter((s) => s.role === 'Admin') ?? []);
+  const staffMembers = sortRows(staff?.filter((s) => s.role === 'Staff') ?? []);
 
   if (isLoading) return <Spinner />;
 
@@ -139,7 +142,6 @@ const StaffPage = () => {
 
       <div className="grid grid-cols-2 gap-6">
 
-        {/* ── Admins Column ── */}
         <div>
           <div className="flex items-center gap-3 mb-4">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Admins</p>
@@ -163,7 +165,6 @@ const StaffPage = () => {
           )}
         </div>
 
-        {/* ── Staff Members Column ── */}
         <div>
           <div className="flex items-center gap-3 mb-4">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Staff Members</p>
@@ -189,10 +190,8 @@ const StaffPage = () => {
 
       </div>
 
-      {modal?.mode === 'pick' && (
-        <RolePickerModal onClose={closeModal} onPick={openCreateWithRole} />
-      )}
-      {modal?.mode === 'view' && <ViewStaffModal staff={modal.data} onClose={closeModal} />}
+      {modal?.mode === 'pick'   && <RolePickerModal onClose={closeModal} onPick={openCreateWithRole} />}
+      {modal?.mode === 'view'   && <ViewStaffModal staff={modal.data} onClose={closeModal} />}
       {modal?.mode === 'create' && (
         <CreateStaffModal
           onClose={closeModal}
