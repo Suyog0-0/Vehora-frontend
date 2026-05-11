@@ -23,14 +23,12 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     enabled: isOpen,
   });
 
-  // Toast feedback when notifications finish loading after a manual fetch
   const handleNotificationFetch = () => {
     if (notifications && notifications.length > 0 && typeof window !== 'undefined' && window.showToast) {
       window.showToast(`${notifications.length} low stock notifications loaded`, 'info', 2000);
     }
   };
 
-  // Mark a single notification as read and show a toast confirmation
   const markAsRead = (notificationId) => {
     setReadNotifications(prev => new Set(prev).add(notificationId));
     if (typeof window !== 'undefined' && window.showToast) {
@@ -38,7 +36,6 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     }
   };
 
-  // Mark every visible notification as read in one go
   const markAllAsRead = () => {
     const allIds = notifications?.map(n => n.id) || [];
     setReadNotifications(new Set(allIds));
@@ -50,26 +47,26 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
   const getPriorityColor = (priority) => {
     switch (priority) {
       case 'Critical':
-        return 'bg-red-100 text-red-800 border-red-200';
+        return 'bg-red-900/40 text-red-300 border-red-700';
       case 'High':
-        return 'bg-orange-100 text-orange-800 border-orange-200';
+        return 'bg-orange-900/40 text-orange-300 border-orange-700';
       case 'Medium':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+        return 'bg-yellow-900/40 text-yellow-300 border-yellow-700';
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'bg-slate-700 text-slate-300 border-slate-600';
     }
   };
 
   const getPriorityIcon = (priority) => {
     switch (priority) {
       case 'Critical':
-        return <AlertTriangle size={14} className="text-red-600" />;
+        return <AlertTriangle size={14} className="text-red-400" />;
       case 'High':
-        return <TrendingUp size={14} className="text-orange-600" />;
+        return <TrendingUp size={14} className="text-orange-400" />;
       case 'Medium':
-        return <Package size={14} className="text-yellow-600" />;
+        return <Package size={14} className="text-yellow-400" />;
       default:
-        return <Package size={14} className="text-gray-600" />;
+        return <Package size={14} className="text-slate-400" />;
     }
   };
 
@@ -83,23 +80,27 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
         onClick={onClose}
       />
 
-      {/* Dropdown opens just to the right of the sidebar, aligned below the bell button */}
-      <div className="fixed left-64 top-16 w-96 max-h-[80vh] bg-white rounded-lg shadow-2xl border border-slate-200 z-50 overflow-hidden">
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-slate-50">
+      {/*
+       * Dropdown overlaps the sidebar from the top, matching its exact width (w-64)
+       * and spanning the full viewport height (h-screen) so it covers the sidebar entirely.
+       * Background and border mirror the sidebar's slate-900 / slate-800 dark theme.
+       */}
+      <div className="fixed left-0 top-0 w-64 h-screen bg-slate-900 border-r border-slate-800 shadow-2xl z-50 flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center">
-              <span className="material-symbols-outlined text-indigo-600" style={{ fontSize: '16px' }}>inventory_2</span>
+            <div className="w-8 h-8 rounded-lg bg-indigo-600/20 flex items-center justify-center">
+              <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '16px' }}>inventory_2</span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Low Stock Alerts</h3>
-              <p className="text-xs text-slate-600">Stock below 10 units</p>
+              <h3 className="text-sm font-bold text-white">Low Stock Alerts</h3>
+              <p className="text-xs text-slate-400">Stock below 10 units</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
             {notifications && notifications.length > 0 && (
               <button
                 onClick={markAllAsRead}
-                className="p-1.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
+                className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
                 title="Mark all as read"
               >
                 <Check size={14} />
@@ -107,26 +108,26 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
+              className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
             >
               <X size={16} />
             </button>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="overflow-y-auto max-h-[60vh]">
+        {/* Scrollable content area fills the remaining height */}
+        <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-500"></div>
             </div>
           ) : error ? (
             <div className="text-center py-8 px-4">
-              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <AlertTriangle size={24} className="text-red-600" />
+              <div className="w-12 h-12 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                <AlertTriangle size={24} className="text-red-400" />
               </div>
-              <h4 className="text-sm font-semibold text-slate-900 mb-1">Failed to Load</h4>
-              <p className="text-xs text-slate-600 mb-3">Unable to fetch notifications</p>
+              <h4 className="text-sm font-semibold text-white mb-1">Failed to Load</h4>
+              <p className="text-xs text-slate-400 mb-3">Unable to fetch notifications</p>
               <button
                 onClick={() => refetch()}
                 className="px-3 py-1.5 bg-indigo-600 text-white text-xs rounded-lg hover:bg-indigo-700 transition-colors"
@@ -136,30 +137,30 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : notifications && notifications.length > 0 ? (
             <div className="p-2">
-              {/* Priority summary bar at the top of the list */}
-              <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-2">
+              {/* Priority summary bar */}
+              <div className="bg-indigo-600/10 border border-indigo-500/30 rounded-lg p-3 mb-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-indigo-900">
+                    <p className="text-xs font-semibold text-indigo-300">
                       {notifications.length} parts need restocking
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'Critical').length}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'High').length}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'Medium').length}
                       </span>
                     </div>
@@ -172,10 +173,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`bg-white border rounded-lg p-3 hover:shadow-md transition-all ${
+                    className={`border rounded-lg p-3 hover:shadow-lg transition-all ${
                       readNotifications.has(notification.id)
-                        ? 'border-slate-200 opacity-60'
-                        : 'border-indigo-200 bg-indigo-50/30'
+                        ? 'bg-slate-800/30 border-slate-700 opacity-50'
+                        : 'bg-slate-800/60 border-slate-700 hover:border-indigo-500/50'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -183,21 +184,21 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                         {getPriorityIcon(notification.priority)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="text-xs font-semibold text-slate-900 truncate flex-1 min-w-0">
+                        <div className="flex flex-col gap-1 mb-1">
+                          <h4 className="text-xs font-semibold text-white leading-snug">
                             {notification.name}
                           </h4>
-                          <span className={`px-1.5 py-0.5 rounded-full text-xs font-medium border flex-shrink-0 ${getPriorityColor(notification.priority)}`}>
+                          <span className={`self-start px-1.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(notification.priority)}`}>
                             {notification.priority}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-600 space-y-0.5">
+                        <div className="text-xs text-slate-400 space-y-0.5">
                           <p className="truncate">Category: {notification.category}</p>
                           <p>
-                            Stock: <span className="font-medium text-red-600">{notification.stockQuantity}</span> units
+                            Stock: <span className="font-medium text-red-400">{notification.stockQuantity}</span> units
                           </p>
                           <p>
-                            Need: <span className="font-medium text-indigo-600">{notification.lowStockLevel}</span> more
+                            Need: <span className="font-medium text-indigo-400">{notification.lowStockLevel}</span> more
                           </p>
                           <p className="truncate">Price: ${notification.price?.toFixed(2) || 'N/A'}</p>
                         </div>
@@ -206,7 +207,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                         {!readNotifications.has(notification.id) && (
                           <button
                             onClick={() => markAsRead(notification.id)}
-                            className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded hover:bg-slate-200 transition-colors"
+                            className="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded hover:bg-slate-600 transition-colors"
                             title="Mark as read"
                           >
                             <Check size={12} />
@@ -226,11 +227,11 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : (
             <div className="text-center py-8 px-4">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Package size={24} className="text-green-600" />
+              <div className="w-12 h-12 bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Package size={24} className="text-green-400" />
               </div>
-              <h4 className="text-sm font-semibold text-slate-900 mb-1">All Good</h4>
-              <p className="text-xs text-slate-600">No low stock items</p>
+              <h4 className="text-sm font-semibold text-white mb-1">All Good</h4>
+              <p className="text-xs text-slate-400">No low stock items</p>
             </div>
           )}
         </div>
