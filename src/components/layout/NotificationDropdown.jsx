@@ -23,12 +23,6 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     enabled: isOpen,
   });
 
-  const handleNotificationFetch = () => {
-    if (notifications && notifications.length > 0 && typeof window !== 'undefined' && window.showToast) {
-      window.showToast(`${notifications.length} low stock notifications loaded`, 'info', 2000);
-    }
-  };
-
   const markAsRead = (notificationId) => {
     setReadNotifications(prev => new Set(prev).add(notificationId));
     if (typeof window !== 'undefined' && window.showToast) {

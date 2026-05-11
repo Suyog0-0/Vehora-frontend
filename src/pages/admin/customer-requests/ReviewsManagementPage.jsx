@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Star, CheckCircle, XCircle, User, Eye, ThumbsUp, AlertCircle } from 'lucide-react';
+import { Star, CheckCircle, XCircle, User, ThumbsUp, AlertCircle } from 'lucide-react';
 import api from '../../../api/axios';
 import { PageHeader, Button, Input, Badge, EmptyState, Spinner } from '../../../components/ui';
 
@@ -9,11 +9,7 @@ const ReviewsManagementPage = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [modal, setModal] = useState(null);
-  const [serverError, setServerError] = useState('');
 
-  const openCreate = () => { setServerError(''); setModal({ mode: 'create' }); };
-  const openEdit = (review) => { setServerError(''); setModal({ mode: 'edit', data: review }); };
-  const openView = (review) => { setServerError(''); setModal({ mode: 'view', data: review }); };
   const closeModal = () => setModal(null);
 
   // Fetch all service reviews for admin
