@@ -1,22 +1,30 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Modal, Button, Field, Input, ErrorMsg } from '../../components/ui';
 
 const schema = z.object({
-  name: z.string().min(2, 'Required'),
-  category: z.string().min(2, 'Required'),
-  price: z.coerce.number().positive('Must be positive'),
+  name:          z.string().min(2, 'Required'),
+  category:      z.string().min(2, 'Required'),
+  price:         z.coerce.number().positive('Must be positive'),
   stockQuantity: z.coerce.number().int().min(0, 'Cannot be negative'),
-  description: z.string().optional(),
+  description:   z.string().optional(),
 });
 
-// Internal form — not exported, only used by the modals below
-const PartForm = ({ id, defaultValues, onSubmit, serverError }) => {
-  const { register, handleSubmit, formState: { errors } } = useForm({
+const PartForm = ({ id, defaultValues, onSubmit, serverError, focusStock = false }) => {
+  const { register, handleSubmit, formState: { errors }, setFocus } = useForm({
     resolver: zodResolver(schema),
     defaultValues,
   });
+
+  useEffect(() => {
+    if (focusStock) {
+      // Small delay to ensure modal is mounted before focusing
+      const t = setTimeout(() => setFocus('stockQuantity'), 80);
+      return () => clearTimeout(t);
+    }
+  }, [focusStock, setFocus]);
 
   return (
     <form id={id} onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -52,8 +60,6 @@ const PartForm = ({ id, defaultValues, onSubmit, serverError }) => {
   );
 };
 
-// ─── Exported Modals ──────────────────────────────────────────────────────────
-
 export const CreatePartModal = ({ onClose, onSubmit, isPending, serverError }) => (
   <Modal
     title="Add New Part"
@@ -77,16 +83,16 @@ export const CreatePartModal = ({ onClose, onSubmit, isPending, serverError }) =
   </Modal>
 );
 
-export const EditPartModal = ({ part, onClose, onSubmit, isPending, serverError }) => (
+export const EditPartModal = ({ part, onClose, onSubmit, isPending, serverError, focusStock = false }) => (
   <Modal
-    title="Edit Part"
-    subtitle="Update the details for this inventory item."
+    title={focusStock ? 'Restock Part' : 'Edit Part'}
+    subtitle={focusStock ? 'Update the stock quantity for this part.' : 'Update the details for this inventory item.'}
     onClose={onClose}
     footer={
       <>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button type="submit" form="part-form" disabled={isPending}>
-          {isPending ? 'Saving…' : 'Save Changes'}
+          {isPending ? 'Saving…' : focusStock ? 'Update Stock' : 'Save Changes'}
         </Button>
       </>
     }
@@ -96,6 +102,7 @@ export const EditPartModal = ({ part, onClose, onSubmit, isPending, serverError 
       defaultValues={part}
       onSubmit={onSubmit}
       serverError={serverError}
+      focusStock={focusStock}
     />
   </Modal>
 );

@@ -210,7 +210,7 @@ const CustomerSignupPage = () => {
   const onSubmit = async (data) => {
     setServerError('');
     try {
-      const { confirmPassword, ...payload } = data;
+      const { confirmPassword: _confirmPassword, ...payload } = data;
       await api.post('/auth/customer-register', payload);
       navigate('/login?registered=true');
     } catch (err) {

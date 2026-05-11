@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, PackagePlus } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
 import { PageHeader, Button, Input, Badge, EmptyState, Spinner, DeleteModal } from '../../components/ui';
@@ -12,7 +12,7 @@ const PartsPage = () => {
   const isAdmin = user?.role === 'Admin';
   const [modal, setModal] = useState(null);
   const [serverError, setServerError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState(null); // { id, name }
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [search, setSearch] = useState('');
 
   const { data: parts, isLoading } = useQuery({
@@ -38,9 +38,11 @@ const PartsPage = () => {
     onError: (e) => alert(e.response?.data?.message || `Delete failed (${e.response?.status})`),
   });
 
-  const openCreate = () => { setServerError(''); setModal({ mode: 'create' }); };
-  const openEdit = (p) => { setServerError(''); setModal({ mode: 'edit', data: p }); };
-  const closeModal = () => setModal(null);
+  const openCreate  = () => { setServerError(''); setModal({ mode: 'create' }); };
+  const openEdit    = (p) => { setServerError(''); setModal({ mode: 'edit', data: p }); };
+  // Restock opens the edit modal with the same part — user can update stock quantity
+  const openRestock = (p) => { setServerError(''); setModal({ mode: 'restock', data: p }); };
+  const closeModal  = () => setModal(null);
 
   const filtered = parts?.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -48,8 +50,8 @@ const PartsPage = () => {
   );
 
   const stockBadge = (qty) => {
-    if (qty === 0) return <Badge color="red">Out of Stock</Badge>;
-    if (qty < 10) return <Badge color="yellow">Low: {qty}</Badge>;
+    if (qty === 0)   return <Badge color="red">Out of Stock</Badge>;
+    if (qty < 10)    return <Badge color="yellow">Low: {qty}</Badge>;
     return <Badge color="green">{qty} in stock</Badge>;
   };
 
@@ -96,6 +98,14 @@ const PartsPage = () => {
                     {isAdmin && (
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => openRestock(p)}
+                            title="Restock this part"
+                          >
+                            <PackagePlus size={13} /> Restock
+                          </Button>
                           <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>
                             <Pencil size={13} /> Edit
                           </Button>
@@ -120,13 +130,15 @@ const PartsPage = () => {
           serverError={serverError}
         />
       )}
-      {modal?.mode === 'edit' && (
+
+      {(modal?.mode === 'edit' || modal?.mode === 'restock') && (
         <EditPartModal
           part={modal.data}
           onClose={closeModal}
           onSubmit={(data) => updateMutation.mutate({ id: modal.data.id, data })}
           isPending={updateMutation.isPending}
           serverError={serverError}
+          focusStock={modal.mode === 'restock'}
         />
       )}
 
