@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   User, Mail, Phone, MapPin, Car, Hash,
   Calendar, Pencil, Trash2, Plus, X, Check,
-  Search, ChevronDown, ChevronUp,
+  Search, ChevronDown, ChevronUp, ShieldCheck,
 } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -11,7 +11,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import api from '../../api/axios';
 import { PageHeader, Spinner, Button, Field, Input, ErrorMsg } from '../../components/ui';
 
-// ─── Zod schemas ──────────────────────────────────────────────────────────────
 const baseSchema = {
   fullName:      z.string().min(2, 'Full name is required'),
   email:         z.string().email('Enter a valid email'),
@@ -37,10 +36,8 @@ const editSchema = z.object({
   path: ['newPassword'],
 });
 
-// ─── Reusable customer form fields ───────────────────────────────────────────
-const CustomerFormFields = ({ register, errors, control, isEdit = false }) => (
+const CustomerFormFields = ({ register, errors, isEdit = false }) => (
   <div className="space-y-5">
-    {/* Personal */}
     <div>
       <p className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
         <User size={12} /> Personal Information
@@ -79,7 +76,6 @@ const CustomerFormFields = ({ register, errors, control, isEdit = false }) => (
       </div>
     </div>
 
-    {/* Vehicle */}
     <div className="pt-3 border-t border-slate-100">
       <p className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
         <Car size={12} /> Vehicle Details
@@ -110,7 +106,6 @@ const CustomerFormFields = ({ register, errors, control, isEdit = false }) => (
   </div>
 );
 
-// ─── Create Modal ─────────────────────────────────────────────────────────────
 const CreateModal = ({ onClose }) => {
   const [serverError, setServerError] = useState('');
   const qc = useQueryClient();
@@ -151,7 +146,6 @@ const CreateModal = ({ onClose }) => {
   );
 };
 
-// ─── Edit Modal ───────────────────────────────────────────────────────────────
 const EditModal = ({ customer, onClose }) => {
   const [serverError, setServerError] = useState('');
   const qc = useQueryClient();
@@ -209,7 +203,6 @@ const EditModal = ({ customer, onClose }) => {
   );
 };
 
-// ─── Delete Confirm Modal ─────────────────────────────────────────────────────
 const DeleteModal = ({ customer, onClose }) => {
   const qc = useQueryClient();
   const mutation = useMutation({
@@ -254,7 +247,42 @@ const DeleteModal = ({ customer, onClose }) => {
   );
 };
 
-// ─── Customer Row (expandable) ────────────────────────────────────────────────
+// ─── Default Customer Row (protected, no expand) ──────────────────────────────
+const DefaultCustomerRow = ({ customer }) => (
+  <tr className="bg-indigo-50/60">
+    <td className="px-5 py-3.5">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
+          <span className="text-xs font-black text-indigo-600">
+            {customer.fullName?.charAt(0).toUpperCase()}
+          </span>
+        </div>
+        <div>
+          <p className="text-sm font-bold text-[#0b1c30]">{customer.fullName}</p>
+          <p className="text-xs text-slate-400">{customer.customerId}</p>
+        </div>
+      </div>
+    </td>
+    <td className="px-5 py-3.5 text-sm text-slate-500">{customer.email}</td>
+    <td className="px-5 py-3.5 text-sm text-slate-500">{customer.phone}</td>
+    <td className="px-5 py-3.5">
+      <div>
+        <p className="text-sm font-medium text-[#0b1c30]">
+          {customer.vehicleMake} {customer.vehicleModel}
+        </p>
+        <p className="text-xs text-slate-400">{customer.vehicleNumber} · {customer.vehicleYear}</p>
+      </div>
+    </td>
+    <td className="px-5 py-3.5">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+        <ShieldCheck size={10} /> Protected
+      </span>
+    </td>
+    <td className="px-5 py-3.5 text-slate-300">—</td>
+  </tr>
+);
+
+// ─── Regular Customer Row (expandable) ───────────────────────────────────────
 const CustomerRow = ({ customer, onEdit, onDelete }) => {
   const [expanded, setExpanded] = useState(false);
   const userRole = JSON.parse(localStorage.getItem('vehora_user') || '{}')?.role;
@@ -266,11 +294,10 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
         className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors"
         onClick={() => setExpanded((e) => !e)}
       >
-        {/* Avatar + name */}
         <td className="px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-xs font-bold text-indigo-600">
+            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-xs font-bold text-slate-500">
                 {customer.fullName?.charAt(0).toUpperCase()}
               </span>
             </div>
@@ -284,7 +311,6 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
         <td className="px-5 py-3.5 text-sm text-slate-600">{customer.email}</td>
         <td className="px-5 py-3.5 text-sm text-slate-600">{customer.phone}</td>
 
-        {/* Vehicle */}
         <td className="px-5 py-3.5">
           <div>
             <p className="text-sm font-medium text-[#0b1c30]">
@@ -294,37 +320,25 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
           </div>
         </td>
 
-        {/* Default badge */}
-        <td className="px-5 py-3.5">
-          {customer.isDefault && (
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
-              Default
-            </span>
-          )}
-        </td>
+        <td className="px-5 py-3.5" />
 
-        {/* Actions */}
         <td className="px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-2">
-            {!customer.isDefault && (
-              <>
-                <button
-                  onClick={() => onEdit(customer)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
-                  title="Edit"
-                >
-                  <Pencil size={13} />
-                </button>
-                {isAdmin && (
-                  <button
-                    onClick={() => onDelete(customer)}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
-                    title="Delete"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                )}
-              </>
+            <button
+              onClick={() => onEdit(customer)}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+              title="Edit"
+            >
+              <Pencil size={13} />
+            </button>
+            {isAdmin && (
+              <button
+                onClick={() => onDelete(customer)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                title="Delete"
+              >
+                <Trash2 size={13} />
+              </button>
             )}
             <span className="text-slate-300">
               {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -333,7 +347,6 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
         </td>
       </tr>
 
-      {/* Expanded detail row */}
       {expanded && (
         <tr className="bg-indigo-50/40">
           <td colSpan={6} className="px-8 py-4">
@@ -374,13 +387,10 @@ const CustomerRow = ({ customer, onEdit, onDelete }) => {
   );
 };
 
-// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 const CustomersPage = () => {
   const [showCreate,    setShowCreate]    = useState(false);
   const [editTarget,    setEditTarget]    = useState(null);
   const [deleteTarget,  setDeleteTarget]  = useState(null);
-
-  // Single unified search query
   const [searchQuery,   setSearchQuery]   = useState('');
 
   const { data: customers = [], isLoading } = useQuery({
@@ -388,23 +398,28 @@ const CustomersPage = () => {
     queryFn: () => api.get('/customers').then((r) => r.data),
   });
 
-  // Client-side filter: matches name, phone, email, or vehicle number/make/model
-  const displayed = searchQuery.trim()
-    ? customers.filter((c) => {
+  // Split default vs regular, default always on top
+  const defaultCustomers = customers.filter((c) => c.isDefault);
+  const regularCustomers = customers.filter((c) => !c.isDefault);
+
+  const filterFn = (list) => searchQuery.trim()
+    ? list.filter((c) => {
         const q = searchQuery.trim().toLowerCase();
         return (
-          c.fullName?.toLowerCase().includes(q)       ||
-          c.phone?.toLowerCase().includes(q)          ||
-          c.email?.toLowerCase().includes(q)          ||
-          c.vehicleNumber?.toLowerCase().includes(q)  ||
-          c.vehicleMake?.toLowerCase().includes(q)    ||
-          c.vehicleModel?.toLowerCase().includes(q)   ||
+          c.fullName?.toLowerCase().includes(q)      ||
+          c.phone?.toLowerCase().includes(q)         ||
+          c.email?.toLowerCase().includes(q)         ||
+          c.vehicleNumber?.toLowerCase().includes(q) ||
+          c.vehicleMake?.toLowerCase().includes(q)   ||
+          c.vehicleModel?.toLowerCase().includes(q)  ||
           c.customerId?.toLowerCase().includes(q)
         );
       })
-    : customers;
+    : list;
 
-  const clearSearch = () => setSearchQuery('');
+  const displayedDefault  = filterFn(defaultCustomers);
+  const displayedRegular  = filterFn(regularCustomers);
+  const totalDisplayed    = displayedDefault.length + displayedRegular.length;
 
   if (isLoading) return <Spinner />;
 
@@ -420,7 +435,6 @@ const CustomersPage = () => {
         }
       />
 
-      {/* Single search bar */}
       <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_12px_rgba(19,27,46,0.05)] p-4 mb-5 flex gap-3 items-center">
         <div className="relative flex-1">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -432,15 +446,14 @@ const CustomersPage = () => {
           />
         </div>
         {searchQuery && (
-          <Button variant="secondary" onClick={clearSearch}>
+          <Button variant="secondary" onClick={() => setSearchQuery('')}>
             <X size={14} /> Clear
           </Button>
         )}
       </div>
 
-      {/* Table */}
       <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_12px_rgba(19,27,46,0.05)] overflow-hidden">
-        {displayed.length === 0 ? (
+        {totalDisplayed === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
             <User size={32} className="mb-3 opacity-30" />
             <p className="text-sm font-medium">
@@ -460,7 +473,12 @@ const CustomersPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {displayed.map((c) => (
+                {/* Default customers always on top with protected styling */}
+                {displayedDefault.map((c) => (
+                  <DefaultCustomerRow key={c.id} customer={c} />
+                ))}
+                {/* Regular customers below */}
+                {displayedRegular.map((c) => (
                   <CustomerRow
                     key={c.id}
                     customer={c}
@@ -473,10 +491,10 @@ const CustomersPage = () => {
           </div>
         )}
 
-        {displayed.length > 0 && (
+        {totalDisplayed > 0 && (
           <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/40">
             <p className="text-xs text-slate-400">
-              Showing <span className="font-semibold text-slate-600">{displayed.length}</span> of{' '}
+              Showing <span className="font-semibold text-slate-600">{totalDisplayed}</span> of{' '}
               <span className="font-semibold text-slate-600">{customers.length}</span> customer{customers.length !== 1 ? 's' : ''}
               {searchQuery && ` matching "${searchQuery}"`}
             </p>
@@ -484,7 +502,6 @@ const CustomersPage = () => {
         )}
       </div>
 
-      {/* Modals */}
       {showCreate   && <CreateModal onClose={() => setShowCreate(false)} />}
       {editTarget   && <EditModal   customer={editTarget}   onClose={() => setEditTarget(null)} />}
       {deleteTarget && <DeleteModal customer={deleteTarget} onClose={() => setDeleteTarget(null)} />}
