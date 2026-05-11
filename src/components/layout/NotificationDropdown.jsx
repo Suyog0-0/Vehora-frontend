@@ -80,42 +80,39 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
         onClick={onClose}
       />
 
-      {/*
-       * Dropdown overlaps the sidebar from the top, matching its exact width (w-64)
-       * and spanning the full viewport height (h-screen) so it covers the sidebar entirely.
-       * Background and border mirror the sidebar's slate-900 / slate-800 dark theme.
-       */}
-      <div className="fixed left-0 top-0 w-64 h-screen bg-slate-900 border-r border-slate-800 shadow-2xl z-50 flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900 flex-shrink-0">
+      <div className="fixed left-0 top-16 bottom-24 w-64 bg-slate-900 border-r border-t border-slate-700 shadow-2xl z-50 flex flex-col overflow-hidden">
+
+        {/* Panel header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600/20 flex items-center justify-center">
-              <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '16px' }}>inventory_2</span>
+            <div className="w-7 h-7 rounded-lg bg-indigo-600/20 flex items-center justify-center">
+              <span className="material-symbols-outlined text-indigo-400" style={{ fontSize: '15px' }}>inventory_2</span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Low Stock Alerts</h3>
-              <p className="text-xs text-slate-400">Stock below 10 units</p>
+              <h3 className="text-xs font-bold text-white">Low Stock Alerts</h3>
+              <p className="text-xs text-slate-500">Stock below 10 units</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
             {notifications && notifications.length > 0 && (
               <button
                 onClick={markAllAsRead}
-                className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+                className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
                 title="Mark all as read"
               >
-                <Check size={14} />
+                <Check size={13} />
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+              className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
             >
-              <X size={16} />
+              <X size={14} />
             </button>
           </div>
         </div>
 
-        {/* Scrollable content area fills the remaining height */}
+        {/* Scrollable content — ~3 cards visible, rest scroll */}
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
@@ -123,10 +120,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : error ? (
             <div className="text-center py-8 px-4">
-              <div className="w-12 h-12 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
-                <AlertTriangle size={24} className="text-red-400" />
+              <div className="w-10 h-10 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                <AlertTriangle size={20} className="text-red-400" />
               </div>
-              <h4 className="text-sm font-semibold text-white mb-1">Failed to Load</h4>
+              <h4 className="text-xs font-semibold text-white mb-1">Failed to Load</h4>
               <p className="text-xs text-slate-400 mb-3">Unable to fetch notifications</p>
               <button
                 onClick={() => refetch()}
@@ -138,28 +135,26 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           ) : notifications && notifications.length > 0 ? (
             <div className="p-2">
               {/* Priority summary bar */}
-              <div className="bg-indigo-600/10 border border-indigo-500/30 rounded-lg p-3 mb-2">
+              <div className="bg-indigo-600/10 border border-indigo-500/30 rounded-lg p-2.5 mb-2">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-indigo-300">
-                      {notifications.length} parts need restocking
-                    </p>
-                  </div>
+                  <p className="text-xs font-semibold text-indigo-300">
+                    {notifications.length} need restocking
+                  </p>
                   <div className="flex gap-2">
                     <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
                       <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'Critical').length}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-orange-500 rounded-full"></div>
                       <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'High').length}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
                       <span className="text-xs text-slate-400">
                         {notifications.filter(n => n.priority === 'Medium').length}
                       </span>
@@ -173,13 +168,13 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`border rounded-lg p-3 hover:shadow-lg transition-all ${
+                    className={`border rounded-lg p-2.5 hover:shadow-lg transition-all ${
                       readNotifications.has(notification.id)
                         ? 'bg-slate-800/30 border-slate-700 opacity-50'
                         : 'bg-slate-800/60 border-slate-700 hover:border-indigo-500/50'
                     }`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2">
                       <div className="mt-0.5 flex-shrink-0">
                         {getPriorityIcon(notification.priority)}
                       </div>
@@ -203,19 +198,19 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                           <p className="truncate">Price: ${notification.price?.toFixed(2) || 'N/A'}</p>
                         </div>
                       </div>
-                      <div className="flex flex-col gap-1 flex-shrink-0 ml-2">
+                      <div className="flex flex-col gap-1 flex-shrink-0">
                         {!readNotifications.has(notification.id) && (
                           <button
                             onClick={() => markAsRead(notification.id)}
-                            className="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded hover:bg-slate-600 transition-colors"
+                            className="px-1.5 py-1 bg-slate-700 text-slate-300 text-xs rounded hover:bg-slate-600 transition-colors"
                             title="Mark as read"
                           >
-                            <Check size={12} />
+                            <Check size={11} />
                           </button>
                         )}
                         <button
                           onClick={() => window.location.href = `/parts?action=restock&id=${notification.id}`}
-                          className="px-2 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                          className="px-1.5 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700 transition-colors whitespace-nowrap"
                         >
                           Restock
                         </button>
@@ -227,10 +222,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : (
             <div className="text-center py-8 px-4">
-              <div className="w-12 h-12 bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Package size={24} className="text-green-400" />
+              <div className="w-10 h-10 bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Package size={20} className="text-green-400" />
               </div>
-              <h4 className="text-sm font-semibold text-white mb-1">All Good</h4>
+              <h4 className="text-xs font-semibold text-white mb-1">All Good</h4>
               <p className="text-xs text-slate-400">No low stock items</p>
             </div>
           )}
