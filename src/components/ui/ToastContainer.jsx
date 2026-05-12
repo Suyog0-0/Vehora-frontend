@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Toast from './Toast';
 
 const ToastContainer = () => {
@@ -18,9 +18,9 @@ const ToastContainer = () => {
   };
 
   // Expose the addToast function globally
-  if (typeof window !== 'undefined') {
+  useEffect(() => {
     window.showToast = addToast;
-  }
+  }, []);
 
   return (
     <div className="fixed top-4 right-4 z-50 space-y-2">
