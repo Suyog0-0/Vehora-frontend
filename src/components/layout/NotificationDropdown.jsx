@@ -71,12 +71,6 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
       {/* Invisible backdrop */}
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
-      {/*
-        left: 56px  — leaves the icon column visible on the left
-        width: 200px — 56 + 200 = 256px, flush with sidebar right border
-        top: 60px   — below the Vehora header + bell row
-        bottom: 168px — enough gap above Admin/Logout; clips to ~3 cards visible
-      */}
       <div
         className="fixed z-50 flex flex-col overflow-hidden"
         style={{
@@ -146,19 +140,19 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(99,102,241,0.3) transparent' }}
         >
           {isLoading ? (
-            <div className="flex items-center justify-center py-8">
+            <div className="flex items-center justify-center h-full">
               <div
                 className="animate-spin rounded-full h-5 w-5"
                 style={{ border: '2px solid rgba(99,102,241,0.15)', borderTopColor: '#6366f1' }}
               />
             </div>
           ) : error ? (
-            <div className="text-center py-6 px-3">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: 'rgba(239,68,68,0.1)' }}>
+            <div className="flex flex-col items-center justify-center h-full px-3">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center mb-2" style={{ background: 'rgba(239,68,68,0.1)' }}>
                 <AlertTriangle size={16} className="text-red-400" />
               </div>
               <h4 className="text-xs font-semibold text-white mb-1">Failed to Load</h4>
-              <p className="mb-2" style={{ color: 'rgba(148,163,184,0.65)', fontSize: '10px' }}>Unable to fetch notifications</p>
+              <p className="mb-2 text-center" style={{ color: 'rgba(148,163,184,0.65)', fontSize: '10px' }}>Unable to fetch notifications</p>
               <button
                 onClick={() => refetch()}
                 className="px-2.5 py-1 text-white rounded-lg"
@@ -279,9 +273,13 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
               </div>
             </div>
           ) : (
-            <div className="text-center py-8 px-3">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2" style={{ background: 'rgba(34,197,94,0.1)' }}>
-                <Package size={16} className="text-green-400" />
+            // Empty state — vertically and horizontally centered in the available space
+            <div className="flex flex-col items-center justify-center h-full px-3 text-center">
+              <div
+                className="w-9 h-9 rounded-full flex items-center justify-center mb-2"
+                style={{ background: 'rgba(34,197,94,0.1)' }}
+              >
+                <Package size={18} className="text-green-400" />
               </div>
               <h4 className="text-xs font-semibold text-white mb-1">All Good</h4>
               <p style={{ color: 'rgba(148,163,184,0.65)', fontSize: '10px' }}>No low stock items</p>
