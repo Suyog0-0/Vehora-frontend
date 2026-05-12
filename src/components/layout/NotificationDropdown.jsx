@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, Package, AlertTriangle, TrendingUp, RefreshCw, Check } from 'lucide-react';
+import { X, Package, AlertTriangle, TrendingUp, RefreshCw, Check, CheckCheck } from 'lucide-react';
 import api from '../../api/axios';
 
 const NotificationDropdown = ({ isOpen, onClose }) => {
@@ -38,6 +38,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     }
   };
 
+  // Returns Tailwind classes for the priority badge based on severity
   const getPriorityColor = (priority) => {
     switch (priority) {
       case 'Critical':
@@ -51,6 +52,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     }
   };
 
+  // Returns the matching lucide icon for each priority level
   const getPriorityIcon = (priority) => {
     switch (priority) {
       case 'Critical':
@@ -68,7 +70,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* Invisible backdrop */}
+      {/* Closes the dropdown when clicking outside */}
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       <div
@@ -84,7 +86,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           boxShadow: '0 8px 32px rgba(0,0,0,0.65), inset 0 1px 0 rgba(99,102,241,0.1)',
         }}
       >
-        {/* Top accent line */}
+        {/* Top indigo accent line */}
         <div style={{
           height: '2px',
           background: 'linear-gradient(90deg, transparent 0%, #6366f1 40%, #818cf8 60%, transparent 100%)',
@@ -92,7 +94,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           flexShrink: 0,
         }} />
 
-        {/* Header */}
+        {/* Header — title, mark-all-read, and close */}
         <div
           className="flex items-center justify-between px-2.5 py-2 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(99,102,241,0.12)' }}
@@ -134,7 +136,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Scrollable content */}
+        {/* Main scrollable area */}
         <div
           className="flex-1 overflow-y-auto"
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(99,102,241,0.3) transparent' }}
@@ -162,8 +164,8 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
               </button>
             </div>
           ) : notifications && notifications.length > 0 ? (
-            <div className="p-1.5">
-              {/* Priority summary */}
+            <div className="p-1.5 flex flex-col min-h-full">
+              {/* Summary row — total count + per-priority dot breakdown */}
               <div
                 className="rounded-lg p-2 mb-1.5"
                 style={{
@@ -192,7 +194,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              {/* Cards */}
+              {/* Notification cards */}
               <div className="space-y-1.5">
                 {notifications.map((notification) => (
                   <div
@@ -207,7 +209,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                     }}
                   >
                     <div className="flex items-start gap-1.5">
-                      {/* Priority icon */}
+                      {/* Colored icon reflecting priority severity */}
                       <div
                         className="mt-0.5 w-4 h-4 rounded flex items-center justify-center flex-shrink-0"
                         style={{
@@ -220,7 +222,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                         {getPriorityIcon(notification.priority)}
                       </div>
 
-                      {/* Info */}
+                      {/* Product name, priority badge, and stock details */}
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-white truncate leading-snug" style={{ fontSize: '11px' }}>
                           {notification.name}
@@ -239,7 +241,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                         </div>
                       </div>
 
-                      {/* Actions */}
+                      {/* Per-card actions: mark as read + restock shortcut */}
                       <div className="flex flex-col gap-1 flex-shrink-0">
                         {!readNotifications.has(notification.id) && (
                           <button
@@ -271,9 +273,25 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                   </div>
                 ))}
               </div>
+
+              {/* Stretches to fill whatever space is left below the last card */}
+              <div
+                className="flex flex-col items-center justify-center flex-1 mt-1"
+                style={{ borderTop: '1px solid rgba(99,102,241,0.08)' }}
+              >
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center mb-1.5"
+                  style={{ background: 'rgba(99,102,241,0.12)' }}
+                >
+                  <CheckCheck size={14} style={{ color: 'rgba(165,180,252,0.55)' }} />
+                </div>
+                <p style={{ color: 'rgba(148,163,184,0.55)', fontSize: '11px' }}>
+                  No more alerts
+                </p>
+              </div>
             </div>
           ) : (
-            // Empty state — vertically and horizontally centered in the available space
+            // No low-stock items at all — centered empty state
             <div className="flex flex-col items-center justify-center h-full px-3 text-center">
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center mb-2"
@@ -287,7 +305,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Bottom accent */}
+        {/* Bottom indigo accent line */}
         <div style={{
           height: '1px',
           background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.18), transparent)',
