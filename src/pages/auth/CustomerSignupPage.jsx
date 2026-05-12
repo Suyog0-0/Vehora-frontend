@@ -202,6 +202,7 @@ const CustomerSignupPage = () => {
     mode: 'onTouched',
   });
 
+  // Validates Step 1 fields before moving to Step 2
   const handleNext = async () => {
     const valid = await trigger(STEP1_FIELDS);
     if (valid) setStep(2);
@@ -210,6 +211,8 @@ const CustomerSignupPage = () => {
   const onSubmit = async (data) => {
     setServerError('');
     try {
+      // Destructure out confirmPassword so it is not sent to the API.
+      // Prefixed with _ to satisfy ESLint no-unused-vars rule.
       const { confirmPassword: _confirmPassword, ...payload } = data;
       await api.post('/auth/customer-register', payload);
       navigate('/login?registered=true');
@@ -236,6 +239,7 @@ const CustomerSignupPage = () => {
 
         <div className="bg-white rounded-xl p-8 border border-slate-100 shadow-[0_20px_30px_-10px_rgba(19,27,46,0.1)]">
 
+          {/* Server error banner */}
           {serverError && (
             <div className="mb-5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
               <span className="material-symbols-outlined text-red-500" style={{ fontSize: '18px' }}>error</span>
