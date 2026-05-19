@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Mail, Phone, Shield, Calendar, Pencil, X, Check } from 'lucide-react';
+import { User, Mail, Phone, Shield, Calendar, Pencil, X, Check, Lock } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
 import { PageHeader, Spinner, Button, Field, Input, ErrorMsg } from '../../components/ui';
@@ -136,13 +136,16 @@ const ProfilePage = () => {
     queryFn: () => api.get('/profile').then(r => r.data),
   });
 
+  // Admin and default admin cannot edit their profile
+  const isAdmin = profile?.role === 'Admin';
+  const canEdit = !isAdmin;
+
   const roleColor = profile?.role === 'Admin'
     ? 'bg-indigo-100 text-indigo-700'
     : 'bg-emerald-100 text-emerald-700';
 
   const handleSuccess = () => {
     qc.invalidateQueries(['profile']);
-    // Update auth store so sidebar name updates too
     api.get('/profile').then(r => {
       login(token, {
         ...user,
@@ -205,9 +208,18 @@ const ProfilePage = () => {
             <>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-bold text-[#0b1c30]">Account Details</h3>
-                <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
-                  <Pencil size={13} /> Edit
-                </Button>
+
+                {/* Show Edit button only for Staff, not Admin */}
+                {canEdit ? (
+                  <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+                    <Pencil size={13} /> Edit
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                    <Lock size={12} className="text-slate-400" />
+                    <span className="text-xs font-semibold text-slate-400">Admin profile is read-only</span>
+                  </div>
+                )}
               </div>
 
               <InfoRow icon={User} label="Full Name" value={profile?.fullName} />
@@ -221,6 +233,16 @@ const ProfilePage = () => {
                   year: 'numeric', month: 'long', day: 'numeric'
                 })}
               />
+
+              {/* Read-only notice for Admin */}
+              {isAdmin && (
+                <div className="mt-4 bg-amber-50 border border-amber-100 rounded-xl px-5 py-4 flex items-center gap-3">
+                  <Lock size={16} className="text-amber-500 flex-shrink-0" />
+                  <p className="text-sm text-amber-700 font-medium">
+                    Admin profile details can only be changed by a system administrator directly in the database.
+                  </p>
+                </div>
+              )}
             </>
           )}
         </div>

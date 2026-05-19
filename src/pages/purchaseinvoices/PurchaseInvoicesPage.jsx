@@ -63,7 +63,7 @@ const PurchaseInvoicesPage = () => {
         <Spinner />
       ) : (
         <PurchaseInvoiceTable
-          invoices={invoices}
+          invoices={invoices ? [...invoices].sort((a, b) => a.id - b.id) : invoices}
           onView={(inv) => setModal({ mode: 'view', data: inv })}
         />
       )}

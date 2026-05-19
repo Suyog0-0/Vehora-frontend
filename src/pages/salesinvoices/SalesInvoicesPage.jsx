@@ -60,13 +60,15 @@ const SalesInvoicesPage = () => {
   const openCreate = () => { setServerError(''); setModal({ mode: 'create' }); };
   const closeModal = () => setModal(null);
 
-  const filtered = invoices?.filter((inv) => {
-    const q = search.toLowerCase();
-    return (
-      inv.customerName.toLowerCase().includes(q) ||
-      inv.vehicleNumber.toLowerCase().includes(q)
-    );
-  });
+  const filtered = invoices
+    ?.filter((inv) => {
+      const q = search.toLowerCase();
+      return (
+        inv.customerName.toLowerCase().includes(q) ||
+        inv.vehicleNumber.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => a.id - b.id);
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (

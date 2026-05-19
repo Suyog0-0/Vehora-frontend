@@ -54,16 +54,17 @@ const RegularsTab = () => {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left border-b border-slate-100">
               <tr>
-                {['Customer', 'Phone', 'Email', 'Total Purchases', 'Last Purchase', 'Actions'].map(h => (
+                {['S.No', 'Customer', 'Phone', 'Email', 'Total Purchases', 'Last Purchase', 'Actions'].map(h => (
                   <th key={h} className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {data?.length === 0
-                ? <tr><td colSpan={6}><EmptyState message="No regular customers found." /></td></tr>
-                : data?.map((c) => (
+                ? <tr><td colSpan={7}><EmptyState message="No regular customers found." /></td></tr>
+                : data?.map((c, index) => (
                   <tr key={c.customerId} className="hover:bg-indigo-50/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 font-medium">{index + 1}</td>
                     <td className="px-6 py-4 font-semibold text-[#0b1c30]">{c.fullName}</td>
                     <td className="px-6 py-4 text-slate-600">{c.phone}</td>
                     <td className="px-6 py-4 text-slate-600">{c.email}</td>
