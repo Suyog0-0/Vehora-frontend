@@ -3,11 +3,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Modal, Button, Field, Input, Badge, ErrorMsg } from '../../components/ui';
 
+const passwordSchema = z.string()
+  .min(6, 'Password must be at least 6 characters')
+  .max(32, 'Password must be 32 characters or less')
+  .regex(/[A-Z]/, 'Password must include at least one uppercase letter')
+  .regex(/[0-9]/, 'Password must include at least one number');
+
 const createSchema = z.object({
   fullName: z.string().min(2, 'Required'),
   phone: z.string().min(7, 'Required'),
   email: z.string().email('Invalid email'),
-  password: z.string().min(6, 'Minimum 6 characters'),
+  password: passwordSchema,
   address: z.string().min(3, 'Required'),
   vehicleNumber: z.string().min(2, 'Required'),
   vehicleMake: z.string().min(2, 'Required'),
@@ -19,12 +25,59 @@ const editSchema = z.object({
   fullName: z.string().min(2, 'Required'),
   phone: z.string().min(7, 'Required'),
   email: z.string().email('Invalid email'),
-  newPassword: z.string().min(6, 'Minimum 6 characters').optional().or(z.literal('')),
   address: z.string().min(3, 'Required'),
   vehicleNumber: z.string().min(2, 'Required'),
   vehicleMake: z.string().min(2, 'Required'),
   vehicleModel: z.string().min(2, 'Required'),
   vehicleYear: z.coerce.number().int().min(1990).max(new Date().getFullYear() + 1),
+  currentPassword: z.string().optional(),
+  newPassword: z.string().optional(),
+  confirmNewPassword: z.string().optional(),
+}).superRefine((data, ctx) => {
+  const wantsPasswordChange = Boolean(
+    data.currentPassword || data.newPassword || data.confirmNewPassword
+  );
+
+  if (!wantsPasswordChange) return;
+
+  if (!data.currentPassword) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Current password is required',
+      path: ['currentPassword'],
+    });
+  }
+
+  const passwordResult = passwordSchema.safeParse(data.newPassword || '');
+  if (!passwordResult.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: passwordResult.error.issues[0]?.message || 'Enter a valid new password',
+      path: ['newPassword'],
+    });
+  }
+
+  if (!data.confirmNewPassword) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Confirm password is required',
+      path: ['confirmNewPassword'],
+    });
+  } else if (data.newPassword !== data.confirmNewPassword) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Passwords don't match",
+      path: ['confirmNewPassword'],
+    });
+  }
+
+  if (data.currentPassword && data.newPassword && data.currentPassword === data.newPassword) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'New password must be different from current password',
+      path: ['newPassword'],
+    });
+  }
 });
 
 const CreateCustomerForm = ({ id, defaultValues, onSubmit, serverError }) => {
@@ -53,10 +106,30 @@ const CreateCustomerForm = ({ id, defaultValues, onSubmit, serverError }) => {
             <Input {...register('email')} type="email" placeholder="ram@example.com" error={errors.email} />
           </Field>
           <Field label="Password" error={errors.password?.message}>
-            <Input {...register('password')} type="password" placeholder="Min 6 characters" error={errors.password} />
+            <Input {...register('password')} type="password" placeholder="6-32 chars, uppercase, number" error={errors.password} />
           </Field>
           <Field label="Address" error={errors.address?.message}>
             <Input {...register('address')} placeholder="Kathmandu" error={errors.address} className="col-span-2" />
+          </Field>
+        </div>
+      </div>
+
+      <div className="pt-4 border-t border-slate-100">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '18px' }}>lock</span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">Password Change</h3>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2">
+            <Field label="Current Password" error={errors.currentPassword?.message}>
+              <Input {...register('currentPassword')} type="password" placeholder="Enter current customer password" error={errors.currentPassword} />
+            </Field>
+          </div>
+          <Field label="New Password" error={errors.newPassword?.message}>
+            <Input {...register('newPassword')} type="password" placeholder="6-32 chars, uppercase, number" error={errors.newPassword} />
+          </Field>
+          <Field label="Confirm New Password" error={errors.confirmNewPassword?.message}>
+            <Input {...register('confirmNewPassword')} type="password" placeholder="Repeat new password" error={errors.confirmNewPassword} />
           </Field>
         </div>
       </div>
@@ -109,9 +182,6 @@ const EditCustomerForm = ({ id, defaultValues, onSubmit, serverError }) => {
           </Field>
           <Field label="Email" error={errors.email?.message}>
             <Input {...register('email')} type="email" placeholder="ram@example.com" error={errors.email} />
-          </Field>
-          <Field label="New Password (optional)" error={errors.newPassword?.message}>
-            <Input {...register('newPassword')} type="password" placeholder="Leave blank to keep current" error={errors.newPassword} />
           </Field>
           <Field label="Address" error={errors.address?.message}>
             <Input {...register('address')} placeholder="Kathmandu" error={errors.address} />
@@ -170,7 +240,7 @@ export const ViewCustomerModal = ({ customer, onClose }) => (
       <div className="flex-1 overflow-y-auto p-8 space-y-6">
 
         {/* Personal Info Grid */}
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 gap-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Phone</p>
             <div className="flex items-center gap-2">
@@ -187,13 +257,6 @@ export const ViewCustomerModal = ({ customer, onClose }) => (
                 <span className="material-symbols-outlined text-indigo-500">mail</span>
               </div>
               <p className="font-bold text-[#0b1c30] text-sm break-all">{customer.email}</p>
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Registered By</p>
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-              <p className="font-semibold text-[#0b1c30] text-sm">{customer.registeredBy}</p>
-              <p className="text-xs text-slate-400">Staff Member</p>
             </div>
           </div>
         </div>
@@ -257,13 +320,6 @@ export const ViewCustomerModal = ({ customer, onClose }) => (
                 </p>
               </div>
             </div>
-            <div className="flex gap-3">
-              <div className="w-2 h-2 rounded-full bg-indigo-400 mt-1.5 shrink-0"></div>
-              <div>
-                <p className="text-sm font-medium">Registered By</p>
-                <p className="text-xs text-slate-400">{customer.registeredBy}</p>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -324,8 +380,27 @@ export const EditCustomerModal = ({ customer, onClose, onSubmit, isPending, serv
   >
     <EditCustomerForm
       id="customer-form"
-      defaultValues={{ ...customer, newPassword: '' }}
-      onSubmit={onSubmit}
+      defaultValues={{
+        ...customer,
+        currentPassword: '',
+        newPassword: '',
+        confirmNewPassword: '',
+      }}
+      onSubmit={(data) => {
+        const payload = { ...data };
+        const hasPasswordInput = Boolean(
+          payload.currentPassword || payload.newPassword || payload.confirmNewPassword
+        );
+        payload.changePassword = hasPasswordInput;
+
+        if (!hasPasswordInput) {
+          delete payload.currentPassword;
+          delete payload.newPassword;
+          delete payload.confirmNewPassword;
+        }
+
+        onSubmit(payload);
+      }}
       serverError={serverError}
     />
   </Modal>

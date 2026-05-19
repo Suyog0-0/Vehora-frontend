@@ -51,7 +51,7 @@ function App() {
             element={
               <Navigate
                 to={
-                  JSON.parse(localStorage.getItem('vehora_user') || '{}')?.role === 'Customer'
+                  JSON.parse(sessionStorage.getItem('vehora_user') || '{}')?.role === 'Customer'
                     ? '/my-dashboard'
                     : '/dashboard'
                 }

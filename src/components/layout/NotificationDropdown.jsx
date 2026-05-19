@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, Package, AlertTriangle, TrendingUp, RefreshCw, Check, CheckCheck } from 'lucide-react';
+import { X, Package, AlertTriangle, TrendingUp, Check, CheckCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 
 const NotificationDropdown = ({ isOpen, onClose }) => {
   const [readNotifications, setReadNotifications] = useState(new Set());
+  const navigate = useNavigate();
 
   const { data: notifications, isLoading, error, refetch } = useQuery({
     queryKey: ['lowStockNotifications'],
@@ -38,31 +40,26 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
     }
   };
 
-  // Returns Tailwind classes for the priority badge based on severity
+  // Navigate to parts page — PartsPage reads ?action=restock&id= and opens the restock modal
+  const handleRestock = (notification) => {
+    onClose();
+    navigate(`/parts?action=restock&id=${notification.id}`);
+  };
+
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'Critical':
-        return 'bg-red-900/40 text-red-300 border-red-700/60';
-      case 'High':
-        return 'bg-orange-900/40 text-orange-300 border-orange-700/60';
-      case 'Medium':
-        return 'bg-yellow-900/40 text-yellow-300 border-yellow-700/60';
-      default:
-        return 'bg-slate-700/60 text-slate-300 border-slate-600/60';
+      case 'Critical': return 'bg-red-900/40 text-red-300 border-red-700/60';
+      case 'High':     return 'bg-orange-900/40 text-orange-300 border-orange-700/60';
+      case 'Medium':   return 'bg-yellow-900/40 text-yellow-300 border-yellow-700/60';
+      default:         return 'bg-slate-700/60 text-slate-300 border-slate-600/60';
     }
   };
 
-  // Returns the matching lucide icon for each priority level
   const getPriorityIcon = (priority) => {
     switch (priority) {
-      case 'Critical':
-        return <AlertTriangle size={13} className="text-red-400" />;
-      case 'High':
-        return <TrendingUp size={13} className="text-orange-400" />;
-      case 'Medium':
-        return <Package size={13} className="text-yellow-400" />;
-      default:
-        return <Package size={13} className="text-slate-400" />;
+      case 'Critical': return <AlertTriangle size={13} className="text-red-400" />;
+      case 'High':     return <TrendingUp size={13} className="text-orange-400" />;
+      default:         return <Package size={13} className="text-yellow-400" />;
     }
   };
 
@@ -70,23 +67,23 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* Closes the dropdown when clicking outside */}
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       <div
         className="fixed z-50 flex flex-col overflow-hidden"
         style={{
           left: '56px',
-          width: '200px',
+          width: '210px',
           top: '60px',
-          bottom: '168px',
+          bottom: '240px',
           borderRadius: '10px',
-          background: 'linear-gradient(160deg, #1e2640 0%, #161d30 55%, #111827 100%)',
-          border: '1px solid rgba(99,102,241,0.25)',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.65), inset 0 1px 0 rgba(99,102,241,0.1)',
+          background: 'linear-gradient(160deg, rgba(30,38,64,0.80) 0%, rgba(22,29,48,0.76) 55%, rgba(17,24,39,0.72) 100%)',
+          border: '1px solid rgba(99,102,241,0.18)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.40), inset 0 1px 0 rgba(99,102,241,0.07)',
+          backdropFilter: 'blur(14px)',
         }}
       >
-        {/* Top indigo accent line */}
+        {/* Top accent */}
         <div style={{
           height: '2px',
           background: 'linear-gradient(90deg, transparent 0%, #6366f1 40%, #818cf8 60%, transparent 100%)',
@@ -94,21 +91,21 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           flexShrink: 0,
         }} />
 
-        {/* Header — title, mark-all-read, and close */}
+        {/* Header */}
         <div
           className="flex items-center justify-between px-2.5 py-2 flex-shrink-0"
-          style={{ borderBottom: '1px solid rgba(99,102,241,0.12)' }}
+          style={{ borderBottom: '1px solid rgba(99,102,241,0.09)' }}
         >
           <div className="flex items-center gap-1.5 min-w-0">
             <div
               className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0"
-              style={{ background: 'linear-gradient(135deg, #4f46e5, #6366f1)', boxShadow: '0 2px 6px rgba(99,102,241,0.4)' }}
+              style={{ background: 'linear-gradient(135deg, #4f46e5, #6366f1)', boxShadow: '0 2px 6px rgba(99,102,241,0.30)' }}
             >
               <span className="material-symbols-outlined text-white" style={{ fontSize: '12px' }}>inventory_2</span>
             </div>
             <div className="min-w-0">
               <h3 className="text-xs font-bold text-white leading-none truncate">Low Stock Alerts</h3>
-              <p style={{ color: 'rgba(148,163,184,0.6)', fontSize: '9px', marginTop: '1px' }}>Stock below 10 units</p>
+              <p style={{ color: 'rgba(148,163,184,0.50)', fontSize: '9px', marginTop: '1px' }}>Stock below 10 units</p>
             </div>
           </div>
           <div className="flex items-center gap-0.5 flex-shrink-0">
@@ -117,9 +114,9 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 onClick={markAllAsRead}
                 title="Mark all as read"
                 className="p-1 rounded transition-colors"
-                style={{ color: 'rgba(148,163,184,0.55)' }}
+                style={{ color: 'rgba(148,163,184,0.50)' }}
                 onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.15)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'rgba(148,163,184,0.55)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'rgba(148,163,184,0.50)'; }}
               >
                 <Check size={11} />
               </button>
@@ -127,19 +124,19 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             <button
               onClick={onClose}
               className="p-1 rounded transition-colors"
-              style={{ color: 'rgba(148,163,184,0.55)' }}
+              style={{ color: 'rgba(148,163,184,0.50)' }}
               onMouseEnter={e => { e.currentTarget.style.background = 'rgba(239,68,68,0.12)'; e.currentTarget.style.color = '#f87171'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'rgba(148,163,184,0.55)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'rgba(148,163,184,0.50)'; }}
             >
               <X size={12} />
             </button>
           </div>
         </div>
 
-        {/* Main scrollable area */}
+        {/* Scrollable body */}
         <div
           className="flex-1 overflow-y-auto"
-          style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(99,102,241,0.3) transparent' }}
+          style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(99,102,241,0.22) transparent' }}
         >
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
@@ -165,12 +162,12 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
             </div>
           ) : notifications && notifications.length > 0 ? (
             <div className="p-1.5 flex flex-col min-h-full">
-              {/* Summary row — total count + per-priority dot breakdown */}
+              {/* Summary */}
               <div
                 className="rounded-lg p-2 mb-1.5"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(99,102,241,0.13), rgba(79,70,229,0.07))',
-                  border: '1px solid rgba(99,102,241,0.2)',
+                  background: 'linear-gradient(135deg, rgba(99,102,241,0.09), rgba(79,70,229,0.04))',
+                  border: '1px solid rgba(99,102,241,0.13)',
                 }}
               >
                 <div className="flex items-center justify-between">
@@ -182,19 +179,21 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                       { color: '#ef4444', priority: 'Critical' },
                       { color: '#f97316', priority: 'High' },
                       { color: '#eab308', priority: 'Medium' },
-                    ].map(({ color, priority }) => (
-                      <div key={priority} className="flex items-center gap-0.5">
-                        <div className="w-1.5 h-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 4px ${color}` }} />
-                        <span style={{ color: 'rgba(148,163,184,0.75)', fontSize: '10px' }}>
-                          {notifications.filter(n => n.priority === priority).length}
-                        </span>
-                      </div>
-                    ))}
+                    ].map(({ color, priority }) => {
+                      const count = notifications.filter(n => n.priority === priority).length;
+                      if (count === 0) return null;
+                      return (
+                        <div key={priority} className="flex items-center gap-0.5">
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 4px ${color}` }} />
+                          <span style={{ color: 'rgba(148,163,184,0.75)', fontSize: '10px' }}>{count}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
 
-              {/* Notification cards */}
+              {/* Cards */}
               <div className="space-y-1.5">
                 {notifications.map((notification) => (
                   <div
@@ -202,14 +201,13 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                     className="rounded-lg p-2 transition-all duration-200"
                     style={{
                       background: readNotifications.has(notification.id)
-                        ? 'rgba(22,28,46,0.4)'
-                        : 'linear-gradient(135deg, rgba(30,38,58,0.95), rgba(20,27,44,0.98))',
-                      border: '1px solid rgba(99,102,241,0.12)',
+                        ? 'rgba(22,28,46,0.28)'
+                        : 'linear-gradient(135deg, rgba(30,38,58,0.70), rgba(20,27,44,0.72))',
+                      border: '1px solid rgba(99,102,241,0.09)',
                       opacity: readNotifications.has(notification.id) ? 0.45 : 1,
                     }}
                   >
                     <div className="flex items-start gap-1.5">
-                      {/* Colored icon reflecting priority severity */}
                       <div
                         className="mt-0.5 w-4 h-4 rounded flex items-center justify-center flex-shrink-0"
                         style={{
@@ -222,7 +220,6 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                         {getPriorityIcon(notification.priority)}
                       </div>
 
-                      {/* Product name, priority badge, and stock details */}
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-white truncate leading-snug" style={{ fontSize: '11px' }}>
                           {notification.name}
@@ -237,31 +234,32 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                           <p className="truncate">Cat: {notification.category}</p>
                           <p>Stock: <span className="font-semibold text-red-400">{notification.stockQuantity}</span></p>
                           <p>Need: <span className="font-semibold" style={{ color: '#a5b4fc' }}>{notification.lowStockLevel}</span> more</p>
-                          <p>Price: ${notification.price?.toFixed(2) || 'N/A'}</p>
+                          <p>Price: Rs.{notification.price?.toFixed(2) || 'N/A'}</p>
                         </div>
                       </div>
 
-                      {/* Per-card actions: mark as read + restock shortcut */}
                       <div className="flex flex-col gap-1 flex-shrink-0">
                         {!readNotifications.has(notification.id) && (
                           <button
                             onClick={() => markAsRead(notification.id)}
                             title="Mark as read"
                             className="p-0.5 rounded transition-colors"
-                            style={{ background: 'rgba(99,102,241,0.1)', color: 'rgba(165,180,252,0.7)' }}
+                            style={{ background: 'rgba(99,102,241,0.10)', color: 'rgba(165,180,252,0.7)' }}
                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.22)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.1)'; e.currentTarget.style.color = 'rgba(165,180,252,0.7)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.10)'; e.currentTarget.style.color = 'rgba(165,180,252,0.7)'; }}
                           >
                             <Check size={10} />
                           </button>
                         )}
+                        {/* Opens the restock modal of that specific part on the parts page */}
                         <button
-                          onClick={() => window.location.href = `/parts?action=restock&id=${notification.id}`}
+                          onClick={() => handleRestock(notification)}
+                          title="Open restock modal"
                           className="px-1.5 py-0.5 text-white rounded transition-colors whitespace-nowrap"
                           style={{
                             background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
                             fontSize: '9px',
-                            boxShadow: '0 2px 6px rgba(99,102,241,0.3)',
+                            boxShadow: '0 2px 6px rgba(99,102,241,0.22)',
                           }}
                           onMouseEnter={e => e.currentTarget.style.background = 'linear-gradient(135deg,#4338ca,#4f46e5)'}
                           onMouseLeave={e => e.currentTarget.style.background = 'linear-gradient(135deg,#4f46e5,#6366f1)'}
@@ -274,28 +272,24 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                 ))}
               </div>
 
-              {/* Stretches to fill whatever space is left below the last card */}
               <div
                 className="flex flex-col items-center justify-center flex-1 mt-1"
-                style={{ borderTop: '1px solid rgba(99,102,241,0.08)' }}
+                style={{ borderTop: '1px solid rgba(99,102,241,0.07)' }}
               >
                 <div
                   className="w-7 h-7 rounded-full flex items-center justify-center mb-1.5"
-                  style={{ background: 'rgba(99,102,241,0.12)' }}
+                  style={{ background: 'rgba(99,102,241,0.09)' }}
                 >
-                  <CheckCheck size={14} style={{ color: 'rgba(165,180,252,0.55)' }} />
+                  <CheckCheck size={14} style={{ color: 'rgba(165,180,252,0.45)' }} />
                 </div>
-                <p style={{ color: 'rgba(148,163,184,0.55)', fontSize: '11px' }}>
-                  No more alerts
-                </p>
+                <p style={{ color: 'rgba(148,163,184,0.48)', fontSize: '11px' }}>No more alerts</p>
               </div>
             </div>
           ) : (
-            // No low-stock items at all — centered empty state
             <div className="flex flex-col items-center justify-center h-full px-3 text-center">
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center mb-2"
-                style={{ background: 'rgba(34,197,94,0.1)' }}
+                style={{ background: 'rgba(34,197,94,0.10)' }}
               >
                 <Package size={18} className="text-green-400" />
               </div>
@@ -305,10 +299,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Bottom indigo accent line */}
+        {/* Bottom accent */}
         <div style={{
           height: '1px',
-          background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.18), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.14), transparent)',
           flexShrink: 0,
         }} />
       </div>

@@ -134,7 +134,7 @@ const ServiceReviewsPage = () => {
                 
                 <p className="text-slate-600 mb-3 line-clamp-3">{review.reviewText}</p>
                 
-                {review.wouldRecommend && (
+                {review.wouldRecommend && review.rating >= 3 && (
                   <div className="flex items-center gap-2 text-green-600 mb-3">
                     <ThumbsUp size={16} />
                     <span className="text-sm font-medium">Would recommend</span>

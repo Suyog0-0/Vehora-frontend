@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { X, AlertCircle } from 'lucide-react';
 import { Modal, Button } from '../../components/ui';
+import api from '../../api/axios';
 
 const serviceTypes = [
   'General Service', 'Oil Change', 'Brake Service', 'Tire Service',
@@ -12,37 +14,41 @@ const inputClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg t
 const textareaClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none";
 const selectClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-[#0b1c30] focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all appearance-none";
 const labelClass = "block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1";
+const disabledInputClass = "w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-slate-500 placeholder-slate-400 cursor-default";
 
 export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
     scheduledDate: '', scheduledTime: '09:00', serviceType: '', vehicleDetails: '', notes: ''
   });
 
+  // Fetch the currently logged-in customer's profile to get their vehicle details
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['customerProfile'],
+    queryFn: () => api.get('/profile/customer').then((r) => r.data),
+    staleTime: 5 * 60 * 1000,
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault();
     try {
-      // Validate date and time
       if (!formData.scheduledDate) {
         throw new Error('Appointment date is required');
       }
-      
-      // Combine date and time to create proper DateTime
+
       const dateTimeString = `${formData.scheduledDate}T${formData.scheduledTime}:00`;
       const scheduledDateTime = new Date(dateTimeString);
-      
-      // Validate the combined date
+
       if (isNaN(scheduledDateTime.getTime())) {
         throw new Error('Invalid date or time selected');
       }
-      
+
       if (scheduledDateTime <= new Date()) {
         throw new Error('Appointment must be scheduled for a future date and time');
       }
-      
+
       onSubmit({ ...formData, scheduledDate: scheduledDateTime.toISOString() });
     } catch (error) {
       console.error('Form validation error:', error);
-      // Let the parent component handle the error
       throw error;
     }
   };
@@ -52,6 +58,11 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + 1);
   const minDateString = minDate.toISOString().split('T')[0];
+
+  const vehicleMake = profile?.vehicleMake || '';
+  const vehicleModel = profile?.vehicleModel || '';
+  const rawYear = Number(profile?.vehicleYear);
+  const vehicleYear = profile?.vehicleYear && !isNaN(rawYear) ? String(rawYear) : '';
 
   return (
     <Modal onClose={onClose} title="Book Service Appointment" subtitle="Vehora Core System">
@@ -106,11 +117,40 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
           {/* Vehicle Details */}
           <div>
             <label className={labelClass}>Vehicle Details</label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
-              <input type="text" placeholder="e.g. Toyota Camry 2020, ABC-1234" value={formData.vehicleDetails} required
-                onChange={(e) => handleChange('vehicleDetails', e.target.value)}
-                className={inputClass} />
+            <div className="space-y-3">
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>pin</span>
+                <input type="text" placeholder="Vehicle Number — e.g. Ba 1 Cha 1234" value={formData.vehicleDetails}
+                  onChange={(e) => handleChange('vehicleDetails', e.target.value)} required
+                  className={inputClass} />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
+                  <input type="text"
+                    placeholder={profileLoading ? 'Loading...' : 'Make'}
+                    value={vehicleMake}
+                    disabled
+                    className={disabledInputClass} />
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>drive_eta</span>
+                  <input type="text"
+                    placeholder={profileLoading ? 'Loading...' : 'Model'}
+                    value={vehicleModel}
+                    disabled
+                    className={disabledInputClass} />
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>calendar_today</span>
+                  <input type="text"
+                    placeholder={profileLoading ? 'Loading...' : 'Year'}
+                    value={vehicleYear}
+                    disabled
+                    className={disabledInputClass} />
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">Enter your vehicle number above. Make, model, and year are pre-filled from your profile.</p>
             </div>
           </div>
 

@@ -29,18 +29,24 @@ const StarRating = ({ rating, onChange, interactive = false }) => (
 
 export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
-    rating: 4, title: '', reviewText: '', wouldRecommend: true, serviceType: ''
+    // wouldRecommend starts false; user must explicitly check it.
+    // When rating drops to 1–2 it is also auto-cleared.
+    rating: 4, title: '', reviewText: '', wouldRecommend: false, serviceType: ''
   });
 
-  // Holds client-side validation messages so they show in the modal's
-  // existing error banner 
   const [validationError, setValidationError] = useState('');
 
   const handleChange = (field, value) => {
     try {
-      // Clear any previous validation error when the user starts correcting input
       setValidationError('');
-      setFormData(prev => ({ ...prev, [field]: value }));
+      setFormData(prev => {
+        const next = { ...prev, [field]: value };
+        // Auto-uncheck "would recommend" when rating is poor (1 or 2)
+        if (field === 'rating' && value <= 2) {
+          next.wouldRecommend = false;
+        }
+        return next;
+      });
     } catch (error) {
       console.error('Error updating form data:', error);
     }
@@ -49,8 +55,6 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Run all field checks before sending to the server; surface the
-  
     if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
       setValidationError('Please select a valid rating between 1 and 5 stars');
       return;
@@ -71,12 +75,13 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
       return;
     }
 
-   
     onSubmit(formData);
   };
 
-  // Either a server-side error from the parent or a local validation message
   const displayError = serverError || validationError;
+
+  // Only allow checking "would recommend" if rating is 3 or above
+  const canRecommend = formData.rating >= 3;
 
   return (
     <Modal onClose={onClose} title="Write Service Review" subtitle="Vehora Core System">
@@ -91,7 +96,7 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
 
         <form onSubmit={handleSubmit} className="space-y-4" id="create-review-form">
 
-          {/* Star Rating - centered like the HTML */}
+          {/* Star Rating */}
           <div className="flex flex-col items-center justify-center py-2">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Overall Satisfaction</p>
             <StarRating rating={formData.rating} onChange={(r) => handleChange('rating', r)} interactive />
@@ -125,15 +130,17 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
               className="w-full bg-slate-100 border-none rounded-lg py-3 px-4 text-sm text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none" />
           </div>
 
-          {/* Recommend Checkbox */}
-          <label className="flex items-center gap-3 cursor-pointer group">
-            <input type="checkbox" checked={formData.wouldRecommend}
-              onChange={(e) => handleChange('wouldRecommend', e.target.checked)}
-              className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition-all" />
-            <span className="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
-              I would recommend this service to others
-            </span>
-          </label>
+          {/* Recommend Checkbox — only shown & enabled when rating >= 3 */}
+          {canRecommend && (
+            <label className="flex items-center gap-3 cursor-pointer group">
+              <input type="checkbox" checked={formData.wouldRecommend}
+                onChange={(e) => handleChange('wouldRecommend', e.target.checked)}
+                className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition-all" />
+              <span className="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
+                I would recommend this service to others
+              </span>
+            </label>
+          )}
 
         </form>
 
@@ -156,11 +163,26 @@ export const CreateReviewModal = ({ onClose, onSubmit, isPending, serverError })
 
 export const EditReviewModal = ({ review, onClose, onSubmit, isPending, serverError }) => {
   const [formData, setFormData] = useState({
-    rating: review.rating, title: review.title, reviewText: review.reviewText,
-    wouldRecommend: review.wouldRecommend, serviceType: review.serviceType || ''
+    rating: review.rating,
+    title: review.title,
+    reviewText: review.reviewText,
+    // If rating was already poor, ensure wouldRecommend is false
+    wouldRecommend: review.rating >= 3 ? review.wouldRecommend : false,
+    serviceType: review.serviceType || ''
   });
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => {
+    setFormData(prev => {
+      const next = { ...prev, [field]: value };
+      // Auto-uncheck "would recommend" when rating is poor
+      if (field === 'rating' && value <= 2) {
+        next.wouldRecommend = false;
+      }
+      return next;
+    });
+  };
+
+  const canRecommend = formData.rating >= 3;
 
   return (
     <Modal onClose={onClose} title="Update Review" subtitle="Vehora Core System">
@@ -209,15 +231,17 @@ export const EditReviewModal = ({ review, onClose, onSubmit, isPending, serverEr
               className="w-full bg-slate-100 border-none rounded-lg py-3 px-4 text-sm text-[#0b1c30] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white transition-all resize-none" />
           </div>
 
-          {/* Recommend Checkbox */}
-          <label className="flex items-center gap-3 cursor-pointer group">
-            <input type="checkbox" checked={formData.wouldRecommend}
-              onChange={(e) => handleChange('wouldRecommend', e.target.checked)}
-              className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition-all" />
-            <span className="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
-              I would recommend this service to others
-            </span>
-          </label>
+          {/* Recommend Checkbox — only shown & enabled when rating >= 3 */}
+          {canRecommend && (
+            <label className="flex items-center gap-3 cursor-pointer group">
+              <input type="checkbox" checked={formData.wouldRecommend}
+                onChange={(e) => handleChange('wouldRecommend', e.target.checked)}
+                className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition-all" />
+              <span className="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
+                I would recommend this service to others
+              </span>
+            </label>
+          )}
 
           {/* Resubmit notice */}
           <div className="bg-blue-50 border border-blue-100 rounded-lg p-3">
@@ -251,8 +275,18 @@ export const ViewReviewModal = ({ review, onClose }) => (
 
         {/* Stars + approval status */}
         <div className="flex flex-col items-center py-2">
-          <StarRating rating={review.rating} />
-          <span className={`mt-3 inline-flex px-2 py-1 text-xs font-medium rounded-full ${review.isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+          <div className="flex gap-2">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span
+                key={i}
+                className={`material-symbols-outlined text-4xl cursor-default ${i < review.rating ? 'text-indigo-600' : 'text-slate-300'}`}
+                style={i < review.rating ? { fontVariationSettings: "'FILL' 1" } : {}}
+              >
+                star
+              </span>
+            ))}
+          </div>
+          <span className={`mt-3 inline-flex px-2 py-1 text-xs font-medium rounded-md border ${review.isApproved ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
             {review.isApproved ? 'Approved' : 'Pending Approval'}
           </span>
         </div>
@@ -270,8 +304,8 @@ export const ViewReviewModal = ({ review, onClose }) => (
           <p className="text-sm text-slate-600 leading-relaxed">{review.reviewText}</p>
         </div>
 
-        {/* Recommend */}
-        {review.wouldRecommend && (
+        {/* Only show "Would recommend" when both the flag is true AND rating was good */}
+        {review.wouldRecommend && review.rating >= 3 && (
           <div className="flex items-center gap-2 text-green-600 bg-green-50 rounded-lg p-3">
             <ThumbsUp size={16} />
             <span className="text-sm font-medium">Would recommend this service</span>

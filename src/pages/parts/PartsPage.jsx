@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Pencil, Trash2, PackagePlus, ShieldCheck } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
@@ -14,11 +15,30 @@ const PartsPage = () => {
   const [serverError, setServerError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [search, setSearch] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { data: parts, isLoading } = useQuery({
     queryKey: ['parts'],
     queryFn: () => api.get('/parts').then((r) => r.data),
   });
+
+  // Handle ?action=restock&id= from notification dropdown
+  useEffect(() => {
+    const action = searchParams.get('action');
+    const id = searchParams.get('id');
+    if (action === 'restock' && id && parts) {
+      const part = parts.find((p) => String(p.id) === String(id));
+      if (part) {
+        // Use queueMicrotask to defer state updates and avoid cascading renders
+        queueMicrotask(() => {
+          setServerError('');
+          setModal({ mode: 'restock', data: part });
+          // Clear query params without navigation
+          setSearchParams({}, { replace: true });
+        });
+      }
+    }
+  }, [searchParams, parts, setSearchParams]);
 
   const createMutation = useMutation({
     mutationFn: (data) => api.post('/parts', data),
