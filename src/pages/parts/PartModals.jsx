@@ -12,7 +12,7 @@ const schema = z.object({
   description:   z.string().optional(),
 });
 
-const PartForm = ({ id, defaultValues, onSubmit, serverError, focusStock = false }) => {
+const PartForm = ({ id, defaultValues, onSubmit, serverError, focusStock = false, isDefaultPart = false }) => {
   const { register, handleSubmit, formState: { errors }, setFocus } = useForm({
     resolver: zodResolver(schema),
     defaultValues,
@@ -20,7 +20,6 @@ const PartForm = ({ id, defaultValues, onSubmit, serverError, focusStock = false
 
   useEffect(() => {
     if (focusStock) {
-      // Small delay to ensure modal is mounted before focusing
       const t = setTimeout(() => setFocus('stockQuantity'), 80);
       return () => clearTimeout(t);
     }
@@ -30,12 +29,32 @@ const PartForm = ({ id, defaultValues, onSubmit, serverError, focusStock = false
     <form id={id} onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {serverError && <ErrorMsg message={serverError} />}
 
+      {isDefaultPart && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-700">
+          This is a system default part. Only stock quantity and price can be updated.
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-4">
         <Field label="Part Name" error={errors.name?.message}>
-          <Input {...register('name')} placeholder="e.g. Brake Pad" error={errors.name} />
+          {isDefaultPart ? (
+            <div className="w-full rounded-lg bg-slate-200 border-none px-4 py-3 text-sm text-slate-500 cursor-not-allowed">
+              {defaultValues.name}
+            </div>
+          ) : (
+            <Input {...register('name')} placeholder="e.g. Brake Pad" error={errors.name} />
+          )}
+          {isDefaultPart && <input type="hidden" {...register('name')} />}
         </Field>
         <Field label="Category" error={errors.category?.message}>
-          <Input {...register('category')} placeholder="e.g. Braking Systems" error={errors.category} />
+          {isDefaultPart ? (
+            <div className="w-full rounded-lg bg-slate-200 border-none px-4 py-3 text-sm text-slate-500 cursor-not-allowed">
+              {defaultValues.category}
+            </div>
+          ) : (
+            <Input {...register('category')} placeholder="e.g. Braking Systems" error={errors.category} />
+          )}
+          {isDefaultPart && <input type="hidden" {...register('category')} />}
         </Field>
       </div>
 
@@ -103,6 +122,7 @@ export const EditPartModal = ({ part, onClose, onSubmit, isPending, serverError,
       onSubmit={onSubmit}
       serverError={serverError}
       focusStock={focusStock}
+      isDefaultPart={part.name === 'Default Part'}
     />
   </Modal>
 );

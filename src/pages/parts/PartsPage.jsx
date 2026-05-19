@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Pencil, Trash2, PackagePlus } from 'lucide-react';
+import { Plus, Pencil, Trash2, PackagePlus, ShieldCheck } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
 import { PageHeader, Button, Input, Badge, EmptyState, Spinner, DeleteModal } from '../../components/ui';
@@ -40,7 +40,6 @@ const PartsPage = () => {
 
   const openCreate  = () => { setServerError(''); setModal({ mode: 'create' }); };
   const openEdit    = (p) => { setServerError(''); setModal({ mode: 'edit', data: p }); };
-  // Restock opens the edit modal with the same part — user can update stock quantity
   const openRestock = (p) => { setServerError(''); setModal({ mode: 'restock', data: p }); };
   const closeModal  = () => setModal(null);
 
@@ -87,36 +86,50 @@ const PartsPage = () => {
             <tbody className="divide-y divide-slate-100">
               {filtered?.length === 0
                 ? <tr><td colSpan={isAdmin ? 7 : 6}><EmptyState message="No parts found." /></td></tr>
-                : filtered?.map((p, i) => (
-                  <tr key={p.id} className="hover:bg-indigo-50/30 transition-colors">
-                    <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
-                    <td className="px-6 py-4 font-semibold text-[#0b1c30]">{p.name}</td>
-                    <td className="px-6 py-4"><Badge color="gray">{p.category}</Badge></td>
-                    <td className="px-6 py-4 text-slate-600">Rs. {Number(p.price).toFixed(2)}</td>
-                    <td className="px-6 py-4">{stockBadge(p.stockQuantity)}</td>
-                    <td className="px-6 py-4 text-slate-400">{new Date(p.updatedAt).toLocaleDateString()}</td>
-                    {isAdmin && (
+                : filtered?.map((p, i) => {
+                  const isDefault = p.name === 'Default Part';
+                  return (
+                    <tr key={p.id} className={`transition-colors ${isDefault ? 'bg-amber-50/40' : 'hover:bg-indigo-50/30'}`}>
+                      <td className="px-6 py-4 text-slate-400 font-medium">{i + 1}</td>
                       <td className="px-6 py-4">
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openRestock(p)}
-                            title="Restock this part"
-                          >
-                            <PackagePlus size={13} /> Restock
-                          </Button>
-                          <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>
-                            <Pencil size={13} /> Edit
-                          </Button>
-                          <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: p.id, name: p.name })}>
-                            <Trash2 size={13} /> Delete
-                          </Button>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-[#0b1c30]">{p.name}</span>
+                          {isDefault && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                              <ShieldCheck size={10} /> Protected
+                            </span>
+                          )}
                         </div>
                       </td>
-                    )}
-                  </tr>
-                ))}
+                      <td className="px-6 py-4"><Badge color="gray">{p.category}</Badge></td>
+                      <td className="px-6 py-4 text-slate-600">Rs. {Number(p.price).toFixed(2)}</td>
+                      <td className="px-6 py-4">{stockBadge(p.stockQuantity)}</td>
+                      <td className="px-6 py-4 text-slate-400">{new Date(p.updatedAt).toLocaleDateString()}</td>
+                      {isAdmin && (
+                        <td className="px-6 py-4">
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => openRestock(p)}
+                              title="Restock this part"
+                            >
+                              <PackagePlus size={13} /> Restock
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>
+                              <Pencil size={13} /> Edit
+                            </Button>
+                            {!isDefault && (
+                              <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ id: p.id, name: p.name })}>
+                                <Trash2 size={13} /> Delete
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
