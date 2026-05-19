@@ -217,8 +217,9 @@ const CustomerSignupPage = () => {
       await api.post('/auth/customer-register', payload);
       navigate('/login?registered=true');
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Registration failed. Please try again.');
-      setStep(1);
+      const message = err.response?.data?.message || 'Registration failed. Please try again.';
+      setServerError(message);
+      setStep(message.toLowerCase().includes('vehicle') ? 2 : 1);
     }
   };
 
