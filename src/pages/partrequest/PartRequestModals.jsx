@@ -194,7 +194,7 @@ export const CreatePartRequestModal = ({ onClose, onSubmit, isPending, serverErr
                   max="100"
                   placeholder="1"
                   value={formData.quantityRequested}
-                  onChange={(e) => handleChange('quantityRequested', parseInt(e.target.value))}
+                  onChange={(e) => handleChange('quantityRequested', parseInt(e.target.value, 10) || '')}
                   className={`${inputClass} ${fieldErrors.quantityRequested ? 'ring-1 ring-red-400' : ''}`}
                 />
                 {fieldErrors.quantityRequested && <p className={errorClass}>{fieldErrors.quantityRequested}</p>}
@@ -393,7 +393,7 @@ export const EditPartRequestModal = ({ partRequest, onClose, onSubmit, isPending
               <div>
                 <label className={labelClass}>Quantity <span className="text-red-500">*</span></label>
                 <input type="number" min="1" max="100" placeholder="1" value={formData.quantityRequested}
-                  onChange={(e) => handleChange('quantityRequested', parseInt(e.target.value))}
+                  onChange={(e) => handleChange('quantityRequested', parseInt(e.target.value, 10) || '')}
                   className={`${inputClass} ${fieldErrors.quantityRequested ? 'ring-1 ring-red-400' : ''}`} />
                 {fieldErrors.quantityRequested && <p className={errorClass}>{fieldErrors.quantityRequested}</p>}
               </div>
