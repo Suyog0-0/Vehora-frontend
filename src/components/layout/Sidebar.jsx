@@ -157,7 +157,7 @@ const Sidebar = () => {
                 className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>notifications</span>
-                {notificationCount && notificationCount > 0 && (
+                {notificationCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {notificationCount > 99 ? '99+' : notificationCount}
                   </span>

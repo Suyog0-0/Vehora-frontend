@@ -106,11 +106,31 @@ export const CreateAppointmentModal = ({ onClose, onSubmit, isPending, serverErr
           {/* Vehicle Details */}
           <div>
             <label className={labelClass}>Vehicle Details</label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
-              <input type="text" placeholder="e.g. Toyota Camry 2020, ABC-1234" value={formData.vehicleDetails} required
-                onChange={(e) => handleChange('vehicleDetails', e.target.value)}
-                className={inputClass} />
+            <div className="space-y-3">
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>pin</span>
+                <input type="text" placeholder="Vehicle Number — e.g. Ba 1 Cha 1234" value={formData.vehicleDetails}
+                  onChange={(e) => handleChange('vehicleDetails', e.target.value)} required
+                  className={inputClass} />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>directions_car</span>
+                  <input type="text" placeholder="Make — Toyota" disabled
+                    className="w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-slate-400 placeholder-slate-400 cursor-default" />
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>drive_eta</span>
+                  <input type="text" placeholder="Model — Hilux" disabled
+                    className="w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-slate-400 placeholder-slate-400 cursor-default" />
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400" style={{ fontSize: '18px' }}>calendar_today</span>
+                  <input type="text" placeholder="Year — 2020" disabled
+                    className="w-full pl-10 pr-4 py-3 bg-slate-100 border-none rounded-lg text-sm font-medium text-slate-400 placeholder-slate-400 cursor-default" />
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">Enter your vehicle number above. Make, model, and year are pre-filled from your profile.</p>
             </div>
           </div>
 

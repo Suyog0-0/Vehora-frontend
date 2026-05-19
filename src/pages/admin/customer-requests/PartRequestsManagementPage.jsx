@@ -209,8 +209,9 @@ const PartRequestsManagementPage = () => {
                             variant="secondary"
                             onClick={() => handleStatusUpdate(request.id, 'Available')}
                             disabled={updateStatusMutation.isPending}
+                            title="Marks as available and adds to inventory"
                           >
-                            <CheckCircle size={13} /> Mark Available
+                            <CheckCircle size={13} /> Mark Available & Add to Inventory
                           </Button>
                         )}
                       </div>
