@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Mail, Phone, Car, Hash, Calendar, Pencil, X, Check, MapPin, Camera } from 'lucide-react';
+import { User, Mail, Phone, Car, Hash, Calendar, Pencil, X, Check, MapPin, Camera, Lock } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -297,6 +297,8 @@ const CustomerProfilePage = () => {
     queryFn:  () => api.get('/profile/customer').then((r) => r.data),
   });
 
+  const isDefaultCustomer = profile?.isDefault === true;
+
   const handleSuccess = (updatedEmail) => {
     const emailChanged = updatedEmail?.trim().toLowerCase() !== profile.email?.trim().toLowerCase();
 
@@ -312,6 +314,8 @@ const CustomerProfilePage = () => {
   };
 
   const handleFileChange = async (e) => {
+    if (isDefaultCustomer) return;
+    
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadErr('');
@@ -364,18 +368,23 @@ const CustomerProfilePage = () => {
                     </span>
                 }
               </div>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                disabled={uploading}
-                title="Change profile photo"
-                className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-indigo-600 hover:bg-indigo-700 rounded-full flex items-center justify-center shadow-md transition-colors disabled:opacity-60"
-              >
-                {uploading
-                  ? <div className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  : <Camera size={13} className="text-white" />
-                }
-              </button>
+
+              {/* Only show camera button if NOT default customer */}
+              {!isDefaultCustomer && (
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  title="Change profile photo"
+                  className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-indigo-600 hover:bg-indigo-700 rounded-full flex items-center justify-center shadow-md transition-colors disabled:opacity-60"
+                >
+                  {uploading
+                    ? <div className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    : <Camera size={13} className="text-white" />
+                  }
+                </button>
+              )}
+
               <input
                 ref={fileRef}
                 type="file"
@@ -408,9 +417,17 @@ const CustomerProfilePage = () => {
         <div className="px-8 py-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-bold text-[#0b1c30]">Account Details</h3>
-            <Button size="sm" variant="secondary" onClick={() => setShowEditModal(true)}>
-              <Pencil size={13} /> Edit
-            </Button>
+            
+            {isDefaultCustomer ? (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                <Lock size={13} className="text-slate-400" />
+                <span className="text-xs font-semibold text-slate-400">Default profile is read-only</span>
+              </div>
+            ) : (
+              <Button size="sm" variant="secondary" onClick={() => setShowEditModal(true)}>
+                <Pencil size={13} /> Edit
+              </Button>
+            )}
           </div>
 
           <InfoRow icon={User}   label="Full Name"     value={profile?.fullName} />
@@ -432,11 +449,26 @@ const CustomerProfilePage = () => {
             <InfoRow icon={Car}      label="Model"        value={profile?.vehicleModel} />
             <InfoRow icon={Calendar} label="Year"         value={profile?.vehicleYear?.toString()} />
           </div>
+
+          {isDefaultCustomer && (
+            <div className="mt-6 bg-amber-50 border border-amber-100 rounded-xl p-4 flex gap-3">
+              <Lock size={20} className="text-amber-500 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-amber-700 font-semibold text-sm">
+                  This is a default customer account.
+                </p>
+                <p className="text-amber-600 text-sm mt-1">
+                  Profile editing is disabled for security reasons.
+                </p>
+              </div>
+            </div>
+          )}
+
         </div>
       </div>
 
       {/* Edit Modal */}
-      {showEditModal && (
+      {showEditModal && !isDefaultCustomer && (
         <EditProfileModal
           profile={profile}
           onClose={() => setShowEditModal(false)}

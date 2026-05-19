@@ -138,7 +138,8 @@ const ProfilePage = () => {
 
   // Admin and default admin cannot edit their profile
   const isAdmin = profile?.role === 'Admin';
-  const canEdit = !isAdmin;
+  const isDefault = profile?.isDefault === true;
+  const canEdit = !isAdmin && !isDefault;
 
   const roleColor = profile?.role === 'Admin'
     ? 'bg-indigo-100 text-indigo-700'
@@ -218,7 +219,6 @@ const ProfilePage = () => {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-bold text-[#0b1c30]">Account Details</h3>
 
-                {/* Show Edit button only for Staff, not Admin */}
                 {canEdit ? (
                   <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
                     <Pencil size={13} /> Edit
@@ -226,7 +226,9 @@ const ProfilePage = () => {
                 ) : (
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
                     <Lock size={12} className="text-slate-400" />
-                    <span className="text-xs font-semibold text-slate-400">Admin profile is read-only</span>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {isDefault ? "Default profile is read-only" : "Admin profile is read-only"}
+                    </span>
                   </div>
                 )}
               </div>
@@ -243,12 +245,13 @@ const ProfilePage = () => {
                 })}
               />
 
-              {/* Read-only notice for Admin */}
-              {isAdmin && (
+              {!canEdit && (
                 <div className="mt-4 bg-amber-50 border border-amber-100 rounded-xl px-5 py-4 flex items-center gap-3">
                   <Lock size={16} className="text-amber-500 flex-shrink-0" />
                   <p className="text-sm text-amber-700 font-medium">
-                    Admin profile details can only be changed by a system administrator directly in the database.
+                    {isDefault 
+                      ? "This is a default system profile. It cannot be edited for security reasons." 
+                      : "Admin profile details can only be changed by a system administrator directly in the database."}
                   </p>
                 </div>
               )}
