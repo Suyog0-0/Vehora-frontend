@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../api/axios';
 import { Spinner } from '../../components/ui';
@@ -91,7 +92,7 @@ const WelcomeBanner = ({ profile }) => {
     <div className="bg-white rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(19,27,46,0.06)] p-6 mb-6 flex items-center justify-between">
       <div>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-          {greeting} 👋
+          {greeting}
         </p>
         <h1 className="text-2xl font-black text-[#0b1c30] tracking-tight mb-1">
           {profile?.fullName ?? '—'}
@@ -359,6 +360,204 @@ const PartRequestsSection = ({ data, isLoading }) => {
 };
 
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
+const AvailablePartsSection = ({ data, isLoading }) => {
+  const [page, setPage] = useState(1);
+  const parts = (data ?? [])
+    .filter((part) => part.name !== 'Default Part')
+    .sort((a, b) => {
+      const categoryCompare = a.category.localeCompare(b.category);
+      if (categoryCompare !== 0) return categoryCompare;
+      return a.name.localeCompare(b.name);
+    });
+  const pageSize = 8;
+  const totalPages = Math.max(1, Math.ceil(parts.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const visibleParts = parts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const stockStyle = (qty) => {
+    if (qty <= 0) return { label: 'Out of stock', color: '#dc2626', bg: '#fef2f2', border: '#fecaca' };
+    if (qty < 10) return { label: 'Low stock', color: '#d97706', bg: '#fffbeb', border: '#fde68a' };
+    return { label: 'Available', color: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0' };
+  };
+
+  return (
+    <section style={{
+      background: '#fff',
+      border: '1px solid #e8eaf0',
+      borderRadius: 12,
+      overflow: 'hidden',
+      boxShadow: '0 1px 4px rgba(15,23,42,0.05)',
+    }}>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '14px 20px',
+        borderBottom: '1px solid #f1f5f9',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 30,
+            height: 30,
+            borderRadius: 7,
+            background: '#eef2ff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <GearIcon size={14} color="#4f46e5" />
+          </div>
+          <div>
+            <h2 style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', marginBottom: 1 }}>
+              Vehora Parts Availability
+            </h2>
+            <p style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>
+              Browse currently available parts
+            </p>
+          </div>
+        </div>
+        <span style={{
+          fontSize: 11,
+          fontWeight: 800,
+          color: '#4f46e5',
+          background: '#eef2ff',
+          padding: '4px 10px',
+          borderRadius: 6,
+        }}>
+          {parts.length} parts
+        </span>
+      </div>
+
+      {isLoading ? (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '28px 0' }}>
+          <Spinner />
+        </div>
+      ) : parts.length === 0 ? (
+        <div style={{
+          background: '#fff',
+          border: '1px solid #e8eaf0',
+          borderRadius: 8,
+          padding: '28px 20px',
+          textAlign: 'center',
+          color: '#94a3b8',
+          fontSize: 13,
+          fontWeight: 600,
+        }}>
+          No parts are listed right now.
+        </div>
+      ) : (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          gap: 12,
+          padding: 16,
+        }}>
+          {visibleParts.map((part) => {
+            const stock = stockStyle(part.stockQuantity);
+
+            return (
+              <article
+                key={part.id}
+                style={{
+                  background: '#fff',
+                  border: '1px solid #edf0f5',
+                  borderRadius: 4,
+                  minHeight: 142,
+                  overflow: 'hidden',
+                  boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
+                }}
+              >
+                <div style={{ padding: 10 }}>
+                  <p style={{
+                    minHeight: 34,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#0f172a',
+                    lineHeight: 1.3,
+                    marginBottom: 8,
+                    overflow: 'hidden',
+                  }}>
+                    {part.name}
+                  </p>
+                  <p style={{ fontSize: 11, color: '#64748b', marginBottom: 8 }}>
+                    {part.category}
+                  </p>
+                  <p style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>
+                    Rs. {Number(part.price).toFixed(2)}
+                  </p>
+                  <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    border: `1px solid ${stock.border}`,
+                    borderRadius: 4,
+                    background: stock.bg,
+                    color: stock.color,
+                    padding: '4px 7px',
+                    fontSize: 11,
+                    fontWeight: 800,
+                  }}>
+                    <span>{part.stockQuantity} units</span>
+                    <span style={{ color: '#94a3b8' }}>|</span>
+                    <span>{stock.label}</span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!isLoading && parts.length > pageSize && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 8,
+          padding: '0 16px 16px',
+        }}>
+          <button
+            type="button"
+            onClick={() => setPage((value) => Math.max(1, value - 1))}
+            disabled={currentPage === 1}
+            style={{
+              border: '1px solid #e2e8f0',
+              borderRadius: 4,
+              padding: '6px 10px',
+              fontSize: 12,
+              fontWeight: 700,
+              color: currentPage === 1 ? '#cbd5e1' : '#334155',
+              background: '#fff',
+              cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Previous
+          </button>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+            disabled={currentPage === totalPages}
+            style={{
+              border: '1px solid #e2e8f0',
+              borderRadius: 4,
+              padding: '6px 10px',
+              fontSize: 12,
+              fontWeight: 700,
+              color: currentPage === totalPages ? '#cbd5e1' : '#334155',
+              background: '#fff',
+              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </section>
+  );
+};
+
 const CustomerDashboardPage = () => {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['customerProfile'],
@@ -373,6 +572,11 @@ const CustomerDashboardPage = () => {
   const { data: parts, isLoading: partsLoading } = useQuery({
     queryKey: ['partRequests'],
     queryFn: () => api.get('/partrequests').then((r) => r.data.data),
+  });
+
+  const { data: availableParts, isLoading: availablePartsLoading } = useQuery({
+    queryKey: ['parts'],
+    queryFn: () => api.get('/parts').then((r) => r.data),
   });
 
   const { data: reviews } = useQuery({
@@ -397,10 +601,12 @@ const CustomerDashboardPage = () => {
       <WelcomeBanner profile={profile} />
       <StatCards appointments={appointments} parts={parts} reviews={reviews} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
         <AppointmentsSection data={appointments} isLoading={apptLoading} />
         <PartRequestsSection data={parts} isLoading={partsLoading} />
       </div>
+
+      <AvailablePartsSection data={availableParts} isLoading={availablePartsLoading} />
     </div>
   );
 };
