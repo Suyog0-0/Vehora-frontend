@@ -5,6 +5,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import api from '../../api/axios';
+import useAuthStore from '../../store/authStore';
 import { PageHeader, Spinner, Button, Field, Input, ErrorMsg } from '../../components/ui';
 
 // ─── Info Row ─────────────────────────────────────────────────────────────────
@@ -112,7 +113,10 @@ const EditProfileModal = ({ profile, onClose, onSuccess }) => {
 
   const mutation = useMutation({
     mutationFn: (data) => api.put('/profile/customer', data),
-    onSuccess: () => { onSuccess(); onClose(); },
+    onSuccess: (_, variables) => {
+      const shouldStayOpen = onSuccess(variables.email);
+      if (!shouldStayOpen) onClose();
+    },
     onError: (e) => setServerError(e.response?.data?.message || 'Update failed.'),
   });
 
@@ -284,6 +288,7 @@ const CustomerProfilePage = () => {
   const [imgTs,         setImgTs]         = useState(Date.now());
   const fileRef = useRef(null);
   const qc      = useQueryClient();
+  const { logout } = useAuthStore();
 
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:7000';
 
@@ -292,8 +297,18 @@ const CustomerProfilePage = () => {
     queryFn:  () => api.get('/profile/customer').then((r) => r.data),
   });
 
-  const handleSuccess = () => {
+  const handleSuccess = (updatedEmail) => {
+    const emailChanged = updatedEmail?.trim().toLowerCase() !== profile.email?.trim().toLowerCase();
+
+    if (emailChanged) {
+      qc.clear();
+      logout();
+      window.location.replace('/login?reauth=email-changed');
+      return true;
+    }
+
     qc.invalidateQueries(['customerProfile']);
+    return false;
   };
 
   const handleFileChange = async (e) => {
