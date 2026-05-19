@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,10 +13,15 @@ const schema = z.object({
 
 const LoginForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuthStore();
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginType, setLoginType] = useState('staff');
+  const loginNotice = location.state?.message ||
+    (new URLSearchParams(location.search).get('reauth') === 'email-changed'
+      ? 'Your email was changed. Please log in again with the new email address.'
+      : '');
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
   });
@@ -80,6 +85,13 @@ const LoginForm = () => {
         <div className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
           <span className="material-symbols-outlined text-red-500" style={{ fontSize: '18px' }}>error</span>
           {serverError}
+        </div>
+      )}
+
+      {loginNotice && (
+        <div className="mb-6 flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
+          <span className="material-symbols-outlined text-indigo-500" style={{ fontSize: '18px' }}>info</span>
+          {loginNotice}
         </div>
       )}
 
