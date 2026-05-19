@@ -32,7 +32,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
 
   const mutation = useMutation({
     mutationFn: (data) => api.put('/profile', data),
-    onSuccess: () => { onSuccess(); },
+    onSuccess: (_, variables) => { onSuccess(variables.email); },
     onError: (e) => setServerError(e.response?.data?.message || 'Update failed.'),
   });
 
@@ -128,7 +128,7 @@ const EditForm = ({ profile, onCancel, onSuccess }) => {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const ProfilePage = () => {
   const [editing, setEditing] = useState(false);
-  const { login, user, token } = useAuthStore();
+  const { login, logout, user, token } = useAuthStore();
   const qc = useQueryClient();
 
   const { data: profile, isLoading } = useQuery({
@@ -144,7 +144,16 @@ const ProfilePage = () => {
     ? 'bg-indigo-100 text-indigo-700'
     : 'bg-emerald-100 text-emerald-700';
 
-  const handleSuccess = () => {
+  const handleSuccess = (updatedEmail) => {
+    const emailChanged = updatedEmail?.trim().toLowerCase() !== profile.email?.trim().toLowerCase();
+
+    if (emailChanged) {
+      qc.clear();
+      logout();
+      window.location.replace('/login?reauth=email-changed');
+      return;
+    }
+
     qc.invalidateQueries(['profile']);
     api.get('/profile').then(r => {
       login(token, {
