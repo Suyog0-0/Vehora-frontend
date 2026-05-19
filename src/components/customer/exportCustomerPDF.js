@@ -92,8 +92,9 @@ export const exportRegularsPDF = (data) => {
   addHeader(doc, 'Regular Customers', 'Customers with 3 or More Purchases');
   autoTable(doc, {
     startY: 70,
-    head: [['Customer Name', 'Phone', 'Email', 'Total Purchases', 'Last Purchase']],
-    body: data.map(c => [
+    head: [['S.No', 'Customer Name', 'Phone', 'Email', 'Total Purchases', 'Last Purchase']],
+    body: data.map((c, i) => [
+      i + 1,
       c.fullName,
       c.phone,
       c.email,
@@ -105,7 +106,11 @@ export const exportRegularsPDF = (data) => {
     headStyles:         { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 8 },
     bodyStyles:         { fontSize: 8, textColor: [51, 65, 85] },
     alternateRowStyles: { fillColor: [248, 250, 252] },
-    columnStyles: { 3: { halign: 'center' }, 4: { halign: 'center' } },
+    columnStyles: {
+      0: { halign: 'center', cellWidth: 14 },
+      4: { halign: 'center' },
+      5: { halign: 'center' },
+    },
     margin: { left: 14, right: 14 },
     styles: { lineColor: [226, 232, 240], lineWidth: 0.3 },
   });
@@ -119,16 +124,17 @@ export const exportOverduePDF = (data) => {
   addHeader(doc, 'Overdue Credits', 'Customers with Unpaid Invoices Older Than 1 Month');
   autoTable(doc, {
     startY: 70,
-    head: [['Customer Name', 'Phone', 'Email', 'Outstanding Amount', 'Overdue Since']],
-    body: data.map(c => [
-      c.fullName, c.phone, c.email, fmt(c.outstandingAmount), `${c.oldestOverdueDays} days ago`,
+    head: [['S.No', 'Customer Name', 'Phone', 'Email', 'Outstanding Amount', 'Overdue Since']],
+    body: data.map((c, i) => [
+      i + 1, c.fullName, c.phone, c.email, fmt(c.outstandingAmount), `${c.oldestOverdueDays} days ago`,
     ]),
     headStyles:         { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 8 },
     bodyStyles:         { fontSize: 8, textColor: [51, 65, 85] },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     columnStyles: {
-      3: { halign: 'right', fontStyle: 'bold', textColor: [220, 38, 38] },
-      4: { halign: 'center' },
+      0: { halign: 'center', cellWidth: 14 },
+      4: { halign: 'right', fontStyle: 'bold', textColor: [220, 38, 38] },
+      5: { halign: 'center' },
     },
     margin: { left: 14, right: 14 },
     styles: { lineColor: [226, 232, 240], lineWidth: 0.3 },
@@ -170,8 +176,9 @@ export const exportAllReportsPDF = (topSpenders, regulars, overdue) => {
     addHeader(doc, 'Regular Customers', 'Customers with 3 or More Purchases');
     autoTable(doc, {
       startY: 70,
-      head: [['Customer Name', 'Phone', 'Email', 'Total Purchases', 'Last Purchase']],
-      body: regulars.map(c => [
+      head: [['S.No', 'Customer Name', 'Phone', 'Email', 'Total Purchases', 'Last Purchase']],
+      body: regulars.map((c, i) => [
+        i + 1,
         c.fullName,
         c.phone,
         c.email,
@@ -183,7 +190,11 @@ export const exportAllReportsPDF = (topSpenders, regulars, overdue) => {
       headStyles:         { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 8 },
       bodyStyles:         { fontSize: 8, textColor: [51, 65, 85] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
-      columnStyles: { 3: { halign: 'center' }, 4: { halign: 'center' } },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 14 },
+        4: { halign: 'center' },
+        5: { halign: 'center' },
+      },
       margin: { left: 14, right: 14 },
       styles: { lineColor: [226, 232, 240], lineWidth: 0.3 },
     });
@@ -196,16 +207,17 @@ export const exportAllReportsPDF = (topSpenders, regulars, overdue) => {
     addHeader(doc, 'Overdue Credits', 'Customers with Unpaid Invoices Older Than 1 Month');
     autoTable(doc, {
       startY: 70,
-      head: [['Customer Name', 'Phone', 'Email', 'Outstanding Amount', 'Overdue Since']],
-      body: overdue.map(c => [
-        c.fullName, c.phone, c.email, fmt(c.outstandingAmount), `${c.oldestOverdueDays} days ago`,
+      head: [['S.No', 'Customer Name', 'Phone', 'Email', 'Outstanding Amount', 'Overdue Since']],
+      body: overdue.map((c, i) => [
+        i + 1, c.fullName, c.phone, c.email, fmt(c.outstandingAmount), `${c.oldestOverdueDays} days ago`,
       ]),
       headStyles:         { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 8 },
       bodyStyles:         { fontSize: 8, textColor: [51, 65, 85] },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       columnStyles: {
-        3: { halign: 'right', fontStyle: 'bold', textColor: [220, 38, 38] },
-        4: { halign: 'center' },
+        0: { halign: 'center', cellWidth: 14 },
+        4: { halign: 'right', fontStyle: 'bold', textColor: [220, 38, 38] },
+        5: { halign: 'center' },
       },
       margin: { left: 14, right: 14 },
       styles: { lineColor: [226, 232, 240], lineWidth: 0.3 },
