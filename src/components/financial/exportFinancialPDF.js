@@ -36,7 +36,7 @@ const exportFinancialPDF = (data) => {
     14, 48
   );
 
-  // ── Stat Boxes ─────────────────────────────────────────────────────────────
+  // ── Stat Boxes (no emojis, just clean labels) ──────────────────────────────
   const stats = [
     { label: 'Total Revenue',   value: fmt(data.totalRevenue),   color: [16, 185, 129] },
     { label: 'Total Expenses',  value: fmt(data.totalExpenses),  color: [239, 68, 68] },
@@ -52,10 +52,15 @@ const exportFinancialPDF = (data) => {
     doc.setDrawColor(...s.color);
     doc.setLineWidth(0.8);
     doc.roundedRect(x, 54, boxW, 28, 3, 3, 'S');
+
+    // colored indicator dot instead of emoji
+    doc.setFillColor(...s.color);
+    doc.circle(x + 5, 60, 2, 'F');
+
     doc.setTextColor(...s.color);
     doc.setFontSize(7);
     doc.setFont('helvetica', 'bold');
-    doc.text(s.label.toUpperCase(), x + 4, 62);
+    doc.text(s.label.toUpperCase(), x + 10, 62);
     doc.setFontSize(9);
     doc.setTextColor(11, 28, 48);
     doc.text(s.value, x + 4, 74);
