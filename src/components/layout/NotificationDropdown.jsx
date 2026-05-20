@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, Package, AlertTriangle, TrendingUp, Check, CheckCheck } from 'lucide-react';
+import { X, Package, AlertTriangle, TrendingUp, CheckCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 
@@ -25,34 +25,16 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
     enabled: isOpen,
   });
 
-  const markAsRead = (notificationId) => {
-    setReadNotifications(prev => {
-      // Only count this as a new read if it wasn't already marked
-      if (!prev.has(notificationId)) {
-        const updated = new Set(prev).add(notificationId);
-        // Increment the bell badge by exactly 1 for this one item
-        onReadCountChange?.(updated.size);
-        return updated;
-      }
-      return prev;
-    });
-    if (typeof window !== 'undefined' && window.showToast) {
-      window.showToast('Notification marked as read', 'success', 2000);
-    }
-  };
-
   const markAllAsRead = () => {
     const allIds = notifications?.map(n => n.id) || [];
     const updated = new Set(allIds);
     setReadNotifications(updated);
-    // Send the full read count so Sidebar can zero out the badge
     onReadCountChange?.(updated.size);
     if (typeof window !== 'undefined' && window.showToast) {
       window.showToast('All notifications marked as read', 'success', 2000);
     }
   };
 
-  // Navigate to parts page — PartsPage reads ?action=restock&id= and opens the restock modal
   const handleRestock = (notification) => {
     onClose();
     navigate(`/parts?action=restock&id=${notification.id}`);
@@ -87,7 +69,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
           left: '56px',
           width: '210px',
           top: '60px',
-          bottom: '240px',
+          maxHeight: '420px',
           borderRadius: '10px',
           background: 'linear-gradient(160deg, rgba(30,38,64,0.80) 0%, rgba(22,29,48,0.76) 55%, rgba(17,24,39,0.72) 100%)',
           border: '1px solid rgba(99,102,241,0.18)',
@@ -95,7 +77,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
           backdropFilter: 'blur(14px)',
         }}
       >
-        {/* Top accent */}
+        {/* Top accent line */}
         <div style={{
           height: '2px',
           background: 'linear-gradient(90deg, transparent 0%, #6366f1 40%, #818cf8 60%, transparent 100%)',
@@ -108,6 +90,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
           className="flex items-center justify-between px-2.5 py-2 flex-shrink-0"
           style={{ borderBottom: '1px solid rgba(99,102,241,0.09)' }}
         >
+          {/* Left: icon + title */}
           <div className="flex items-center gap-1.5 min-w-0">
             <div
               className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0"
@@ -120,17 +103,34 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
               <p style={{ color: 'rgba(148,163,184,0.50)', fontSize: '9px', marginTop: '1px' }}>Stock below 10 units</p>
             </div>
           </div>
-          <div className="flex items-center gap-0.5 flex-shrink-0">
+
+          {/* Right: Mark as Read capsule + close */}
+          <div className="flex items-center gap-1 flex-shrink-0">
             {notifications && notifications.length > 0 && (
               <button
                 onClick={markAllAsRead}
                 title="Mark all as read"
-                className="p-1 rounded transition-colors"
-                style={{ color: 'rgba(148,163,184,0.50)' }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.15)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'rgba(148,163,184,0.50)'; }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded-full transition-colors"
+                style={{
+                  background: 'rgba(99,102,241,0.18)',
+                  border: '1px solid rgba(99,102,241,0.30)',
+                  color: '#a5b4fc',
+                  fontSize: '9px',
+                  fontWeight: '600',
+                  letterSpacing: '0.02em',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.background = 'rgba(99,102,241,0.35)';
+                  e.currentTarget.style.color = '#c7d2fe';
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.background = 'rgba(99,102,241,0.18)';
+                  e.currentTarget.style.color = '#a5b4fc';
+                }}
               >
-                <Check size={11} />
+                <CheckCheck size={9} />
+                <span>Mark as Read</span>
               </button>
             )}
             <button
@@ -147,18 +147,21 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
 
         {/* Scrollable body */}
         <div
-          className="flex-1 overflow-y-auto"
-          style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(99,102,241,0.22) transparent' }}
+          className="overflow-y-auto"
+          style={{
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(99,102,241,0.22) transparent',
+          }}
         >
           {isLoading ? (
-            <div className="flex items-center justify-center h-full">
+            <div className="flex items-center justify-center py-8">
               <div
                 className="animate-spin rounded-full h-5 w-5"
                 style={{ border: '2px solid rgba(99,102,241,0.15)', borderTopColor: '#6366f1' }}
               />
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center h-full px-3">
+            <div className="flex flex-col items-center justify-center py-8 px-3">
               <div className="w-8 h-8 rounded-full flex items-center justify-center mb-2" style={{ background: 'rgba(239,68,68,0.1)' }}>
                 <AlertTriangle size={16} className="text-red-400" />
               </div>
@@ -173,8 +176,8 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
               </button>
             </div>
           ) : notifications && notifications.length > 0 ? (
-            <div className="p-1.5 flex flex-col min-h-full">
-              {/* Summary */}
+            <div className="p-1.5">
+              {/* Summary bar */}
               <div
                 className="rounded-lg p-2 mb-1.5"
                 style={{
@@ -205,7 +208,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
                 </div>
               </div>
 
-              {/* Cards */}
+              {/* Notification cards */}
               <div className="space-y-1.5">
                 {notifications.map((notification) => (
                   <div
@@ -220,6 +223,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
                     }}
                   >
                     <div className="flex items-start gap-1.5">
+                      {/* Priority icon */}
                       <div
                         className="mt-0.5 w-4 h-4 rounded flex items-center justify-center flex-shrink-0"
                         style={{
@@ -232,6 +236,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
                         {getPriorityIcon(notification.priority)}
                       </div>
 
+                      {/* Info */}
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-white truncate leading-snug" style={{ fontSize: '11px' }}>
                           {notification.name}
@@ -250,21 +255,8 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
                         </div>
                       </div>
 
-                      <div className="flex flex-col gap-1 flex-shrink-0">
-                        {!readNotifications.has(notification.id) && (
-                          <button
-                            onClick={() => markAsRead(notification.id)}
-                            title="Mark as read"
-                            className="px-2 py-1 rounded transition-colors flex items-center gap-1 whitespace-nowrap"
-                            style={{ background: 'rgba(99,102,241,0.20)', color: '#a5b4fc', fontSize: '9px', fontWeight: '500' }}
-                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.35)'; e.currentTarget.style.color = '#c7d2fe'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.20)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                          >
-                            <Check size={11} />
-                            <span>Read</span>
-                          </button>
-                        )}
-                        {/* Opens the restock modal of that specific part on the parts page */}
+                      {/* Restock button only */}
+                      <div className="flex-shrink-0">
                         <button
                           onClick={() => handleRestock(notification)}
                           title="Open restock modal"
@@ -284,22 +276,10 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
                   </div>
                 ))}
               </div>
-
-              <div
-                className="flex flex-col items-center justify-center flex-1 mt-1"
-                style={{ borderTop: '1px solid rgba(99,102,241,0.07)' }}
-              >
-                <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center mb-1.5"
-                  style={{ background: 'rgba(99,102,241,0.09)' }}
-                >
-                  <CheckCheck size={14} style={{ color: 'rgba(165,180,252,0.45)' }} />
-                </div>
-                <p style={{ color: 'rgba(148,163,184,0.48)', fontSize: '11px' }}>No more alerts</p>
-              </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full px-3 text-center">
+            /* No alerts at all */
+            <div className="flex flex-col items-center justify-center py-8 px-3 text-center">
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center mb-2"
                 style={{ background: 'rgba(34,197,94,0.10)' }}
@@ -312,7 +292,7 @@ const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
           )}
         </div>
 
-        {/* Bottom accent */}
+        {/* Bottom accent line */}
         <div style={{
           height: '1px',
           background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.14), transparent)',
