@@ -4,7 +4,7 @@ import { X, Package, AlertTriangle, TrendingUp, Check, CheckCheck } from 'lucide
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 
-const NotificationDropdown = ({ isOpen, onClose }) => {
+const NotificationDropdown = ({ isOpen, onClose, onReadCountChange }) => {
   const [readNotifications, setReadNotifications] = useState(new Set());
   const navigate = useNavigate();
 
@@ -26,7 +26,16 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
   });
 
   const markAsRead = (notificationId) => {
-    setReadNotifications(prev => new Set(prev).add(notificationId));
+    setReadNotifications(prev => {
+      // Only count this as a new read if it wasn't already marked
+      if (!prev.has(notificationId)) {
+        const updated = new Set(prev).add(notificationId);
+        // Increment the bell badge by exactly 1 for this one item
+        onReadCountChange?.(updated.size);
+        return updated;
+      }
+      return prev;
+    });
     if (typeof window !== 'undefined' && window.showToast) {
       window.showToast('Notification marked as read', 'success', 2000);
     }
@@ -34,7 +43,10 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
 
   const markAllAsRead = () => {
     const allIds = notifications?.map(n => n.id) || [];
-    setReadNotifications(new Set(allIds));
+    const updated = new Set(allIds);
+    setReadNotifications(updated);
+    // Send the full read count so Sidebar can zero out the badge
+    onReadCountChange?.(updated.size);
     if (typeof window !== 'undefined' && window.showToast) {
       window.showToast('All notifications marked as read', 'success', 2000);
     }

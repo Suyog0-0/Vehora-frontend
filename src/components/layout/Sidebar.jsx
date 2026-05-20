@@ -69,6 +69,7 @@ const Sidebar = () => {
 
   const [signingOut,         setSigningOut]         = useState(false);
   const [showNotifications,  setShowNotifications]  = useState(false);
+  const [readCount,          setReadCount]          = useState(0);
 
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:7000';
 
@@ -93,6 +94,8 @@ const Sidebar = () => {
           window.previousLowStockCount = count;
         }
 
+        // Reset read state whenever the server count refreshes
+        setReadCount(0);
         return count;
       } catch (error) {
         console.error('Failed to fetch notification count:', error);
@@ -157,9 +160,9 @@ const Sidebar = () => {
                 className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>notifications</span>
-                {notificationCount > 0 && (
+                {((notificationCount ?? 0) - readCount) > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    {notificationCount > 99 ? '99+' : notificationCount}
+                    {((notificationCount ?? 0) - readCount) > 99 ? '99+' : ((notificationCount ?? 0) - readCount)}
                   </span>
                 )}
               </button>
@@ -221,6 +224,7 @@ const Sidebar = () => {
         <NotificationDropdown
           isOpen={showNotifications}
           onClose={() => setShowNotifications(false)}
+          onReadCountChange={(count) => setReadCount(count)}
         />
       )}
 
