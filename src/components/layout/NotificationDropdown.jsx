@@ -243,12 +243,13 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                           <button
                             onClick={() => markAsRead(notification.id)}
                             title="Mark as read"
-                            className="p-0.5 rounded transition-colors"
-                            style={{ background: 'rgba(99,102,241,0.10)', color: 'rgba(165,180,252,0.7)' }}
-                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.22)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.10)'; e.currentTarget.style.color = 'rgba(165,180,252,0.7)'; }}
+                            className="px-2 py-1 rounded transition-colors flex items-center gap-1 whitespace-nowrap"
+                            style={{ background: 'rgba(99,102,241,0.20)', color: '#a5b4fc', fontSize: '9px', fontWeight: '500' }}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.35)'; e.currentTarget.style.color = '#c7d2fe'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.20)'; e.currentTarget.style.color = '#a5b4fc'; }}
                           >
-                            <Check size={10} />
+                            <Check size={11} />
+                            <span>Read</span>
                           </button>
                         )}
                         {/* Opens the restock modal of that specific part on the parts page */}
